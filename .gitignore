@@ -1,0 +1,68 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+Lib/
+Lib/*
+Lib
+# Virtual environment (Windows)
+Lib/
+Scripts/
+pyvenv.cfg
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Project-specific outputs
+results/
+results_benchmark/
+results_dashboard/
+results_hard_viz/
+results_text_viz/
+results_v2/
+results_v9/
+results_v9_viz/
+
+# Output and log files
+*.txt
+*.log
+*.png
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# Data files (if applicable)
+*.csv
+*.json
+data/
+
+# OS
+.DS_Store
+Thumbs.db
