@@ -1,0 +1,189 @@
+================================================================================
+RUNNING QSPN EVOLUTION BENCHMARK
+================================================================================
+
+SANITY CHECK Tasks (Calibration):
+  - sanity_identity_trivial: Constant sequence AAAA (TRIVIAL) - expected 100% accuracy
+  - sanity_random_impossible: Pure random (IMPOSSIBLE) - expected 12.5% accuracy
+  - sanity_simple_pattern: Simple counting pattern (EASY) - expected ~100% accuracy
+
+SYSTEMATIC GENERALIZATION Tasks:
+  - length_extrapolation: Train len 3-6, test len 10-20 (OOD extrapolation)
+  - algebraic_manipulation: Symbolic algebra: train on values 1-5, test on 6-9 (OOD)
+  - recursive_fibonacci: Fibonacci: train on n=0-7, test on n=8-14 (OOD extrapolation)
+  - hierarchical_sorting: Hierarchical sort: train 2 groups, test 3-4 groups (OOD scale)
+  - noisy_parity_chain: XOR parity: train 10-bit/20% noise, test 20-bit/40% noise (OOD)
+
+*** Testing v1, v2, v6, v9, v14, v14c, v15b, v16, v17, v18, v19 (FIXED evaluation) and Baselines ***
+
+Loaded 1 existing results from cache.
+
+--- Task: sanity_identity_trivial ---
+Running v1_FIXED... Done. Acc: 100.0%, Time: 3.94s
+Running v2_FIXED... Done. Acc: 100.0%, Time: 4.23s
+Running v6_FIXED... Done. Acc: 100.0%, Time: 3.33s
+Running v9_FIXED... Done. Acc: 100.0%, Time: 5.12s
+Running v14_FIXED... Done. Acc: 100.0%, Time: 4.06s
+Running v14c... Done. Acc: 100.0%, Time: 3.81s
+Running v15b... Done. Acc: 0.0%, Time: 3.30s
+Running v17... Done. Acc: 100.0%, Time: 23.92s
+Running v18... Done. Acc: 100.0%, Time: 3.13s
+Running v19... Done. Acc: 100.0%, Time: 4.49s
+Running Transformer...QSPN params: 32000
+Matched Transformer params: 27136 (diff: 4864)
+Config: d_model=32, n_layers=3, n_heads=1, d_ff=64
+  Epoch 5/15: Loss=0.0025, Acc=1.000
+  Epoch 10/15: Loss=0.0012, Acc=1.000
+  Epoch 15/15: Loss=0.0007, Acc=1.000
+ Done. Acc: 100.0%, Time: 0.00s
+Running RNN...QSPN params: 32000
+Matched RNN params: 29944 (diff: 2056)
+Config: hidden_size=64, n_layers=1
+  Epoch 5/15: Loss=0.0194, BatchAcc=1.000
+  Epoch 10/15: Loss=0.0032, BatchAcc=1.000
+  Epoch 15/15: Loss=0.0009, BatchAcc=1.000
+ Done. Acc: 100.0%, Time: 0.00s
+
+--- Task: sanity_random_impossible ---
+Running v1_FIXED... Done. Acc: 10.8%, Time: 3.80s
+Running v2_FIXED... Done. Acc: 13.4%, Time: 5.80s
+Running v6_FIXED... Done. Acc: 13.4%, Time: 4.50s
+Running v9_FIXED... Done. Acc: 13.4%, Time: 5.54s
+Running v14_FIXED... Done. Acc: 11.2%, Time: 4.03s
+Running v14c... Done. Acc: 11.6%, Time: 4.13s
+Running v15b... Done. Acc: 13.4%, Time: 3.16s
+Running v17... Done. Acc: 11.0%, Time: 22.46s
+Running v18... Done. Acc: 10.0%, Time: 2.59s
+Running v19... Done. Acc: 11.0%, Time: 3.31s
+Using cached result for Transformer. Acc: 12.3%
+Running RNN...QSPN params: 32000
+Matched RNN params: 29944 (diff: 2056)
+Config: hidden_size=64, n_layers=1
+  Epoch 5/15: Loss=1.9299, BatchAcc=0.253
+  Epoch 10/15: Loss=1.5665, BatchAcc=0.432
+  Epoch 15/15: Loss=1.1329, BatchAcc=0.656
+ Done. Acc: 12.9%, Time: 0.00s
+
+--- Task: sanity_simple_pattern ---
+Running v1_FIXED... Done. Acc: 0.0%, Time: 3.86s
+Running v2_FIXED... Done. Acc: 12.6%, Time: 4.52s
+Running v6_FIXED... Done. Acc: 12.6%, Time: 4.64s
+Running v9_FIXED... Done. Acc: 24.6%, Time: 5.46s
+Running v14_FIXED... Done. Acc: 18.6%, Time: 4.07s
+Running v14c... Done. Acc: 12.6%, Time: 4.27s
+Running v15b... Done. Acc: 12.6%, Time: 3.26s
+Running v17... Done. Acc: 12.6%, Time: 22.75s
+Running v18... Done. Acc: 99.8%, Time: 2.62s
+Running v19... Done. Acc: 12.4%, Time: 3.48s
+Running Transformer...QSPN params: 32000
+Matched Transformer params: 27136 (diff: 4864)
+Config: d_model=32, n_layers=3, n_heads=1, d_ff=64
+  Epoch 5/15: Loss=0.0036, Acc=1.000
+  Epoch 10/15: Loss=0.0016, Acc=1.000
+  Epoch 15/15: Loss=0.0010, Acc=1.000
+ Done. Acc: 100.0%, Time: 0.00s
+Running RNN...QSPN params: 32000
+Matched RNN params: 29944 (diff: 2056)
+Config: hidden_size=64, n_layers=1
+  Epoch 5/15: Loss=0.0493, BatchAcc=1.000
+  Epoch 10/15: Loss=0.0120, BatchAcc=1.000
+  Epoch 15/15: Loss=0.0044, BatchAcc=1.000
+ Done. Acc: 100.0%, Time: 0.00s
+
+--- Task: length_extrapolation ---
+Running v1_FIXED... Done. Acc: 8.8%, Time: 4.55s
+Running v2_FIXED... Done. Acc: 8.4%, Time: 4.29s
+Running v6_FIXED... Done. Acc: 8.4%, Time: 3.58s
+Running v9_FIXED... Done. Acc: 10.4%, Time: 4.71s
+Running v14_FIXED... Done. Acc: 4.8%, Time: 3.93s
+Running v14c... Done. Acc: 8.8%, Time: 3.69s
+Running v15b... Done. Acc: 8.8%, Time: 2.78s
+Running v17... Done. Acc: 10.8%, Time: 16.16s
+Running v18... Done. Acc: 6.8%, Time: 1.92s
+Running v19... Done. Acc: 10.0%, Time: 2.68s
+Running Transformer...QSPN params: 32000
+Matched Transformer params: 27392 (diff: 4608)
+Config: d_model=32, n_layers=3, n_heads=1, d_ff=64
+  Epoch 5/15: Loss=2.3150, Acc=0.192
+  Epoch 10/15: Loss=1.7391, Acc=0.396
+  Epoch 15/15: Loss=1.2753, Acc=0.559
+ Done. Acc: 7.5%, Time: 0.00s
+Running RNN...QSPN params: 32000
+Matched RNN params: 29428 (diff: 2572)
+Config: hidden_size=64, n_layers=1
+  Epoch 5/15: Loss=2.0865, BatchAcc=0.282
+  Epoch 10/15: Loss=1.6354, BatchAcc=0.447
+  Epoch 15/15: Loss=1.1535, BatchAcc=0.663
+ Done. Acc: 8.3%, Time: 0.00s
+
+--- Task: algebraic_manipulation ---
+Running v1_FIXED... Done. Acc: 17.8%, Time: 4.44s
+Running v2_FIXED... Done. Acc: 0.0%, Time: 5.07s
+Running v6_FIXED... Done. Acc: 5.8%, Time: 3.93s
+Running v9_FIXED... Done. Acc: 9.7%, Time: 5.60s
+Running v14_FIXED... Done. Acc: 19.4%, Time: 3.98s
+Running v14c... Done. Acc: 6.2%, Time: 4.66s
+Running v15b... Done. Acc: 7.0%, Time: 3.71s
+Running v17... Done. Acc: 20.2%, Time: 14.61s
+Running v18... Done. Acc: 21.7%, Time: 2.52s
+Running v19... Done. Acc: 20.2%, Time: 3.16s
+Running Transformer...QSPN params: 32000
+Matched Transformer params: 27648 (diff: 4352)
+Config: d_model=32, n_layers=3, n_heads=1, d_ff=64
+  Epoch 5/15: Loss=1.4658, Acc=0.438
+  Epoch 10/15: Loss=1.0379, Acc=0.610
+  Epoch 15/15: Loss=0.7893, Acc=0.701
+ Done. Acc: 16.1%, Time: 0.00s
+Running RNN...QSPN params: 32000
+Matched RNN params: 28912 (diff: 3088)
+Config: hidden_size=64, n_layers=1
+  Epoch 5/15: Loss=2.1118, BatchAcc=0.373
+  Epoch 10/15: Loss=1.1791, BatchAcc=0.574
+  Epoch 15/15: Loss=0.9427, BatchAcc=0.635
+ Done. Acc: 26.5%, Time: 0.00s
+
+--- Task: recursive_fibonacci ---
+Running v1_FIXED... Done. Acc: 25.0%, Time: 5.15s
+Running v2_FIXED... Done. Acc: 53.6%, Time: 5.45s
+Running v6_FIXED... Done. Acc: 53.6%, Time: 4.28s
+Running v9_FIXED... Done. Acc: 25.0%, Time: 6.24s
+Running v14_FIXED... Done. Acc: 25.0%, Time: 5.07s
+Running v14c... Done. Acc: 1.0%, Time: 5.48s
+Running v15b... Done. Acc: 0.0%, Time: 4.20s
+Running v17... Done. Acc: 25.0%, Time: 23.97s
+Running v18... Done. Acc: 8.0%, Time: 3.37s
+Running v19... Done. Acc: 25.0%, Time: 4.45s
+Running Transformer...QSPN params: 32000
+Matched Transformer params: 27904 (diff: 4096)
+Config: d_model=32, n_layers=3, n_heads=1, d_ff=64
+  Epoch 5/15: Loss=0.5533, Acc=0.783
+  Epoch 10/15: Loss=0.5179, Acc=0.797
+  Epoch 15/15: Loss=0.4629, Acc=0.825
+ Done. Acc: 41.0%, Time: 0.00s
+Running RNN...QSPN params: 32000
+Matched RNN params: 28396 (diff: 3604)
+Config: hidden_size=64, n_layers=1
+  Epoch 5/15: Loss=0.9510, BatchAcc=0.668
+  Epoch 10/15: Loss=0.5976, BatchAcc=0.789
+  Epoch 15/15: Loss=0.5374, BatchAcc=0.791
+ Done. Acc: 49.4%, Time: 0.00s
+
+--- Task: hierarchical_sorting ---
+Running v1_FIXED... Done. Acc: 3.4%, Time: 2.17s
+Running v2_FIXED... Done. Acc: 16.8%, Time: 2.43s
+Running v6_FIXED... Done. Acc: 17.4%, Time: 2.29s
+Running v9_FIXED... Done. Acc: 18.8%, Time: 3.21s
+Running v14_FIXED... Done. Acc: 16.8%, Time: 2.31s
+Running v14c... Done. Acc: 6.8%, Time: 2.42s
+Running v15b... Done. Acc: 7.0%, Time: 2.98s
+Running v17... Done. Acc: 16.8%, Time: 22.78s
+Running v18... Done. Acc: 38.4%, Time: 2.75s
+Running v19... Done. Acc: 16.6%, Time: 3.02s
+Running Transformer...QSPN params: 32000
+Matched Transformer params: 27648 (diff: 4352)
+Config: d_model=32, n_layers=3, n_heads=1, d_ff=64
+  Epoch 5/15: Loss=1.2815, Acc=0.573
+  Epoch 10/15: Loss=0.8612, Acc=0.704
+  Epoch 15/15: Loss=0.5838, Acc=0.806
+ Done. Acc: 30.5%, Time: 0.00s
+Running RNN...

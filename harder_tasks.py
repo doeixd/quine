@@ -1616,6 +1616,132 @@ def create_systematic_generalization_tasks(key: jnp.ndarray):
 
 
 # ============================================================================
+# SANITY CHECK TASKS (Calibration)
+# ============================================================================
+
+def pure_random_task(key: jnp.ndarray, n_symbols: int = 8, 
+                     train_steps: int = 1500, test_steps: int = 500) -> Task:
+    """
+    IMPOSSIBLE: Completely random targets with no learnable pattern.
+    
+    Every model should get ~1/n_symbols accuracy (random baseline = 12.5% for 8 symbols).
+    This verifies that models aren't somehow "cheating" or overfitting to noise.
+    
+    Expected accuracy: ~1/n_symbols (12.5% for 8 symbols)
+    """
+    # Generate completely random inputs and targets with NO correlation
+    key, train_in_key, train_out_key, test_in_key, test_out_key = random.split(key, 5)
+    
+    train_inputs_idx = random.randint(train_in_key, (train_steps,), 0, n_symbols)
+    train_targets_idx = random.randint(train_out_key, (train_steps,), 0, n_symbols)
+    
+    test_inputs_idx = random.randint(test_in_key, (test_steps,), 0, n_symbols)
+    test_targets_idx = random.randint(test_out_key, (test_steps,), 0, n_symbols)
+    
+    return Task(
+        name='sanity_random_impossible',
+        inputs=jax.nn.one_hot(train_inputs_idx, n_symbols),
+        targets=jax.nn.one_hot(train_targets_idx, n_symbols),
+        test_inputs=jax.nn.one_hot(test_inputs_idx, n_symbols),
+        test_targets=jax.nn.one_hot(test_targets_idx, n_symbols),
+        difficulty='sanity',
+        description=f'Pure random (IMPOSSIBLE) - expected {100/n_symbols:.1f}% accuracy',
+        optimal_error=1.0 - 1.0/n_symbols,
+        n_symbols=n_symbols
+    )
+
+
+def trivial_identity_task(key: jnp.ndarray, n_symbols: int = 8,
+                          train_steps: int = 1500, test_steps: int = 500) -> Task:
+    """
+    TRIVIAL: Predict the SAME symbol constantly (A, A, A, A...).
+    
+    Pattern: Repeated single symbol. Input t is A, Target t is A.
+    This creates the simplest associative mapping A->A.
+    
+    Every model should get 100% accuracy on this.
+    """
+    key, train_key, test_key = random.split(key, 3)
+    
+    # Pick a random symbol for the entire sequence
+    train_symbol = random.randint(train_key, (), 0, n_symbols)
+    test_symbol = train_symbol # Sanity check should test learning, not zero-shot generalization
+    
+    train_seq = jnp.full((train_steps,), train_symbol)
+    test_seq = jnp.full((test_steps,), test_symbol)
+    
+    # Target is same as input (next in sequence is same)
+    train_targets = train_seq
+    test_targets = test_seq
+    
+    return Task(
+        name='sanity_identity_trivial',
+        inputs=jax.nn.one_hot(train_seq, n_symbols),
+        targets=jax.nn.one_hot(train_targets, n_symbols),
+        test_inputs=jax.nn.one_hot(test_seq, n_symbols),
+        test_targets=jax.nn.one_hot(test_targets, n_symbols),
+        difficulty='sanity',
+        description='Constant sequence AAAA (TRIVIAL) - expected 100% accuracy',
+        optimal_error=0.0,
+        n_symbols=n_symbols
+    )
+
+
+def simple_repeating_pattern_task(key: jnp.ndarray, n_symbols: int = 8,
+                                  train_steps: int = 1500, test_steps: int = 500) -> Task:
+    """
+    EASY: Simple repeating pattern [0,1,2,3,4,5,6,7,0,1,2,3,...].
+    
+    Should be easily learned by any sequence model.
+    Tests basic next-symbol prediction.
+    
+    Expected accuracy: ~100% after minimal training
+    """
+    # Simple counting pattern
+    pattern = jnp.arange(n_symbols)
+    
+    # Generate train and test by repeating pattern
+    n_train_repeats = (train_steps + n_symbols - 1) // n_symbols
+    n_test_repeats = (test_steps + n_symbols - 1) // n_symbols
+    
+    train_seq = jnp.tile(pattern, n_train_repeats)[:train_steps]
+    test_seq = jnp.tile(pattern, n_test_repeats)[:test_steps]
+    
+    # Target is next symbol in sequence
+    train_targets_idx = jnp.roll(train_seq, -1)
+    test_targets_idx = jnp.roll(test_seq, -1)
+    
+    return Task(
+        name='sanity_simple_pattern',
+        inputs=jax.nn.one_hot(train_seq, n_symbols),
+        targets=jax.nn.one_hot(train_targets_idx, n_symbols),
+        test_inputs=jax.nn.one_hot(test_seq, n_symbols),
+        test_targets=jax.nn.one_hot(test_targets_idx, n_symbols),
+        difficulty='sanity',
+        description='Simple counting pattern (EASY) - expected ~100% accuracy',
+        optimal_error=0.0,
+        n_symbols=n_symbols
+    )
+
+
+def create_sanity_check_tasks(key: jnp.ndarray):
+    """Create sanity-check calibration tasks.
+    
+    These help verify benchmark validity:
+    - pure_random: Should be ~12.5% (random baseline) - tests that models can't "cheat"
+    - trivial_identity: Should be 100% - tests basic data flow
+    - simple_pattern: Should be ~100% - tests basic learning
+    """
+    keys = random.split(key, 3)
+    
+    return [
+        trivial_identity_task(keys[1], n_symbols=8),
+        pure_random_task(keys[0], n_symbols=8),
+        simple_repeating_pattern_task(keys[2], n_symbols=8),
+    ]
+
+
+# ============================================================================
 # EXPERIMENT RUNNER
 # ============================================================================
 

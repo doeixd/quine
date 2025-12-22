@@ -1,0 +1,21 @@
+
+Testing Settle Dynamics (Bidirectional Flow)...
+Testing Initialization...
+Init passed!
+L1 Mean Activation: nan
+L2 Mean Activation: nan
+Settle passed!
+
+Testing Learning Loop (Extended)...
+Testing Initialization...
+Init passed!
+Starting training on A -> B...
+Step   0, Error: nan, Arousal: nan, Self-Trust: 0.4850, L1-Act: nan
+Step  50, Error: nan, Arousal: nan, Self-Trust: 0.1000, L1-Act: nan
+Step 100, Error: nan, Arousal: nan, Self-Trust: 0.1000, L1-Act: nan
+Step 150, Error: nan, Arousal: nan, Self-Trust: 0.1000, L1-Act: nan
+Step 200, Error: nan, Arousal: nan, Self-Trust: 0.1000, L1-Act: nan
+Final Prediction Error: nan
+Learning passed!
+
+All tests passed!

@@ -203,8 +203,8 @@ def settle(state: NetworkState, target_input: jnp.ndarray, config: Config) -> Ne
         pred = pred + s.prev_values * 0.5
         
         # 3. Reality Interface
-        # Output slots are forced to Reality (Target) if available
-        # Hidden slots remain as Prediction
+        # Output slots are forced to Reality (Target) if target is provided
+        # If target is zeros (evaluation mode), let prediction flow through
         reality = pred
         
         # Construct target vector for I/O
@@ -214,7 +214,9 @@ def settle(state: NetworkState, target_input: jnp.ndarray, config: Config) -> Ne
         out_mask = (jnp.arange(config.d_model) >= config.n_symbols) & \
                    (jnp.arange(config.d_model) < 2*config.n_symbols)
         
-        reality = jnp.where(out_mask, target_padded, reality)
+        # Only clamp if target has signal (sum > 0.5 means at least one slot is hot)
+        has_target = jnp.sum(jnp.abs(target_input)) > 0.5
+        reality = jnp.where(has_target & out_mask, target_padded, reality)
         
         # 4. Error (Dissonance)
         errors = reality - pred

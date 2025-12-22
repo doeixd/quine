@@ -1,0 +1,36 @@
+
+Testing Settle Dynamics (Bidirectional Flow)...
+Testing Initialization...
+Init passed!
+L1 Mean Activation: 0.0000
+L2 Mean Activation: 0.0000
+Settle passed!
+
+Testing Learning Loop...
+Testing Initialization...
+Init passed!
+Starting training on A -> B...
+
+Test failed with error: sub got incompatible shapes for broadcasting: (1, 128), (8, 64).
+Traceback (most recent call last):
+  File "C:\Users\Patrick\quine\test_v17_hierarchy.py", line 76, in <module>
+    test_learning()
+    ~~~~~~~~~~~~~^^
+  File "C:\Users\Patrick\quine\test_v17_hierarchy.py", line 60, in test_learning
+    curr_state, err = qspn.step(curr_state, A, B, k1, config)
+                      ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Patrick\quine\qspn_v17.py", line 302, in step
+    final_levels.append(learn_level(settled_state.levels[i], settled_state.levels[i].workspace, lr, config))
+                        ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Patrick\quine\qspn_v17.py", line 262, in learn_level
+    d_W_out = (target[None, :] - jnp.take(level.W_out, ids, axis=0)) * lr * gates[:, None]
+               ~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  File "C:\Users\Patrick\AppData\Local\Programs\Python\Python314\Lib\site-packages\jax\_src\numpy\array_methods.py", line 608, in deferring_binary_op
+    return binary_op(*args)
+  File "C:\Users\Patrick\AppData\Local\Programs\Python\Python314\Lib\site-packages\jax\_src\numpy\ufunc_api.py", line 182, in __call__
+    return call(*args)
+  File "C:\Users\Patrick\AppData\Local\Programs\Python\Python314\Lib\site-packages\jax\_src\numpy\ufuncs.py", line 1569, in subtract
+    out = lax.sub(*promote_args("subtract", x, y))
+TypeError: sub got incompatible shapes for broadcasting: (1, 128), (8, 64).
+--------------------
+For simplicity, JAX has removed its internal frames from the traceback of the following exception. Set JAX_TRACEBACK_FILTERING=off to include these.

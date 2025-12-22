@@ -1,0 +1,29 @@
+
+Testing Settle Dynamics (Bidirectional Flow)...
+Testing Initialization...
+Init passed!
+
+Test failed with error: add got incompatible shapes for broadcasting: (64,), (128,).
+Traceback (most recent call last):
+  File "C:\Users\Patrick\quine\test_v17_hierarchy.py", line 75, in <module>
+    test_settle_dynamics()
+    ~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\Patrick\quine\test_v17_hierarchy.py", line 29, in test_settle_dynamics
+    settled_state = qspn.settle(state, sensory, config, key)
+  File "C:\Users\Patrick\quine\qspn_v17.py", line 245, in settle
+    curr_state, _ = step_fn(curr_state, k)
+                    ~~~~~~~^^^^^^^^^^^^^^^
+  File "C:\Users\Patrick\quine\qspn_v17.py", line 231, in step_fn
+    perceived = book_cook_integration(pred, target, p_prec, s_prec)
+  File "C:\Users\Patrick\quine\qspn_v17.py", line 173, in book_cook_integration
+    integrated = (pred_precision * pred + sense_precision * target) / (total_precision + 1e-6)
+                  ~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~
+  File "C:\Users\Patrick\AppData\Local\Programs\Python\Python314\Lib\site-packages\jax\_src\numpy\array_methods.py", line 608, in deferring_binary_op
+    return binary_op(*args)
+  File "C:\Users\Patrick\AppData\Local\Programs\Python\Python314\Lib\site-packages\jax\_src\numpy\ufunc_api.py", line 182, in __call__
+    return call(*args)
+  File "C:\Users\Patrick\AppData\Local\Programs\Python\Python314\Lib\site-packages\jax\_src\numpy\ufuncs.py", line 1238, in add
+    out = lax.add(x, y)
+TypeError: add got incompatible shapes for broadcasting: (64,), (128,).
+--------------------
+For simplicity, JAX has removed its internal frames from the traceback of the following exception. Set JAX_TRACEBACK_FILTERING=off to include these.

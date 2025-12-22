@@ -1,0 +1,21 @@
+
+Testing Settle Dynamics (Bidirectional Flow)...
+Testing Initialization...
+Init passed!
+L1 Mean Activation: 0.00103297
+L2 Mean Activation: 0.00093899
+Settle passed!
+
+Testing Learning Loop (Extended)...
+Testing Initialization...
+Init passed!
+Starting training on A -> B...
+Step   0, Error: 0.124728, Arousal: 0.1449, Self-Trust: 0.4850, L1-Act: 0.001033
+Step  50, Error: 0.124892, Arousal: 0.9299, Self-Trust: 0.1000, L1-Act: 0.000000
+Step 100, Error: 0.119734, Arousal: 0.9665, Self-Trust: 0.1000, L1-Act: 0.000000
+Step 150, Error: 0.115550, Arousal: 0.9363, Self-Trust: 0.1000, L1-Act: 0.000000
+Step 200, Error: 0.112185, Arousal: 0.9075, Self-Trust: 0.1000, L1-Act: 0.000000
+Final Prediction Error: 0.112125
+Learning passed!
+
+All tests passed!
