@@ -83,6 +83,8 @@ import qspn_v18 as v18
 import qspn_v19 as v19
 import qspn_v19_1 as v19_1
 import qspn_v20 as v20
+import qspn_v21 as v21
+import qspn_v22 as v22
 import qspn_v1a as v1a
 import qspn_v1b as v1b
 from transformer_baseline import (
@@ -154,6 +156,13 @@ def get_param_count(state, version_name):
     
     if version_name == "v20":
         # v20: hierarchical experts - sum all levels' W_in + W_out
+        total = 0
+        for lvl in state.levels:
+            total += lvl.W_in.size + lvl.W_out.size
+        return total
+    
+    if version_name == "v21":
+        # v21: hierarchical experts - sum all levels' W_in + W_out
         total = 0
         for lvl in state.levels:
             total += lvl.W_in.size + lvl.W_out.size
@@ -1404,6 +1413,137 @@ def run_v20(task, n_epochs=15, seed=42):
         time.time() - start_time, n_epochs
     )
 
+def run_v21(task, n_epochs=15, seed=42):
+    """Adapter for QSPN v21 (Gated Hierarchical Hebbian)"""
+    # Level 0 (Fast / Peripheral)
+    cfg_0 = v21.LevelConfig(
+        n_symbols=task.n_symbols, n_state=16, n_context=16, # Context matches L1 state size
+        n_experts=256, active_k=4,             # High capacity, sparse activation
+        d_model=0,                             # Ignored (calculated internally)
+        lr_base=0.1,                           # High plasticity
+        state_decay=0.8,                       # High reactivity
+        usage_threshold=10.0,
+        context_scale=2.5,                     # Strong feedback
+        usage_penalty=0.005,                   # Force exploration
+        error_sensitivity=2.0
+    )
+
+    # Level 1 (Slow / Abstract)
+    cfg_1 = v21.LevelConfig(
+        n_symbols=16, n_state=16, n_context=0, # n_symbols matches L0 state
+        n_experts=128, active_k=4,
+        d_model=0,
+        lr_base=0.05,                          # Lower plasticity (Stability)
+        state_decay=0.95,                      # High inertia (Memory)
+        usage_threshold=5.0,
+        context_scale=0.0,
+        usage_penalty=0.005,
+        error_sensitivity=1.0
+    )
+    config = v21.Config(level_0=cfg_0, level_1=cfg_1, temporal_window=10)
+    
+    key = random.PRNGKey(seed)
+    key, init_key = random.split(key)
+    state = v21.init(init_key, config)
+
+    start_time = time.time()
+    n_train = len(task.inputs)
+    steps_per_epoch = min(200, n_train)
+
+    # TRAINING PHASE
+    for epoch in range(n_epochs):
+        for i in range(steps_per_epoch):
+            pos = (epoch * steps_per_epoch + i) % n_train
+            inp = task.inputs[pos]
+            tgt = task.targets[pos]
+            state, _ = v21.step(state, inp, tgt, config)
+
+    # EVALUATION PHASE
+    test_correct = 0
+    test_total = 0
+    test_err = 0.0
+    n_test = len(task.test_inputs)
+    eval_steps = min(500, n_test)
+
+    for i in range(eval_steps):
+        inp = task.test_inputs[i]
+        tgt = task.test_targets[i]
+        pred = v21.predict(state, inp, config)
+        
+        if jnp.argmax(pred) == jnp.argmax(tgt):
+            test_correct += 1
+        test_err += jnp.mean((pred - tgt)**2)
+        test_total += 1
+
+    final_acc = test_correct / test_total
+    final_err = float(test_err / test_total)
+
+    return BenchmarkResult(
+        "v21", task.name, task.difficulty, final_acc, final_err,
+        config.level_0.active_k + config.level_1.active_k, get_param_count(state, "v21"),
+        time.time() - start_time, n_epochs
+    )
+
+def run_v22(task, n_epochs=15, seed=42):
+    """Adapter for QSPN v22 (Hybrid Temporal-Expert, Phase 2)"""
+    n_state = 8
+    config = v22.Config(
+        n_symbols=task.n_symbols,
+        n_state=n_state,
+        d_model=task.n_symbols + n_state,  # symbols + latent ONLY (no temporal in routing!)
+        n_experts=128,
+        active_k=8,
+        lr_fast=0.10,
+        lr_slow=0.02,
+        lr_temporal=0.08,  # Temporal learning rate (67% of lr_fast, like v2)
+        state_decay=0.9,
+        usage_threshold=5.0,
+        temporal_scale=0.5,  # Temporal contribution scaling
+        eps=1e-6,
+    )
+
+    key = random.PRNGKey(seed)
+    key, init_key = random.split(key)
+    state = v22.init(init_key, config)
+
+    start_time = time.time()
+    n_train = len(task.inputs)
+    steps_per_epoch = min(200, n_train)
+
+    # TRAINING PHASE
+    for epoch in range(n_epochs):
+        for i in range(steps_per_epoch):
+            pos = (epoch * steps_per_epoch + i) % n_train
+            inp = task.inputs[pos]
+            tgt = task.targets[pos]
+            state, _ = v22.step(state, inp, tgt, config)
+
+    # EVALUATION PHASE
+    test_correct = 0
+    test_total = 0
+    test_err = 0.0
+    n_test = len(task.test_inputs)
+    eval_steps = min(500, n_test)
+
+    for i in range(eval_steps):
+        inp = task.test_inputs[i]
+        tgt = task.test_targets[i]
+        pred = v22.predict(state, inp, config)
+
+        if jnp.argmax(pred) == jnp.argmax(tgt):
+            test_correct += 1
+        test_err += jnp.mean((pred - tgt)**2)
+        test_total += 1
+
+    final_acc = test_correct / test_total
+    final_err = float(test_err / test_total)
+
+    return BenchmarkResult(
+        "v22", task.name, task.difficulty, final_acc, final_err,
+        config.n_experts, get_param_count(state, "v22"),
+        time.time() - start_time, n_epochs
+    )
+
 def run_v1a(task, n_epochs=15, seed=42):
     """Adapter for QSPN v1a (Constructivist/Quinean) - with PROPER train/test split"""
     config = v1a.Config(max_nodes=128, n_peripheral=task.n_symbols)
@@ -1630,6 +1770,8 @@ def main():
         ("v19", run_v19),
         ("v19.1", run_v19_1),
         ("v20", run_v20),
+        ("v21", run_v21),
+        ("v22", run_v22),
         ("v1a", run_v1a),
         ("v1b", run_v1b),
         ("Transformer", run_transformer),
