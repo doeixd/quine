@@ -82,6 +82,21 @@ class Config(NamedTuple):
                                   # step am I on" signal, so operator choice
                                   # must follow from latent state alone
     genesis_mode: str = 'zscore'  # 'zscore' (v23, cannot fire) | 'plateau'
+    forced_scope: str = 'all'     # 'all'    : forced at every token
+                                  # 'output' : forced only on scored output
+                                  #   positions, router free elsewhere. The
+                                  #   'all' variant also demands each expert
+                                  #   do the I/O plumbing (cue tokens, SEP,
+                                  #   loading x), which conflates "primitives
+                                  #   don't compose" with "primitives can't
+                                  #   also be the loader".
+    forced_routing: bool = False  # supervised-program diagnostic: the router
+                                  # is bypassed and compute step s executes
+                                  # the s-th primitive of the true program
+                                  # (expert p == primitive p, slot 4 = no-op).
+                                  # Answers whether the operator class can
+                                  # represent the composition AT ALL, given
+                                  # perfect routing.
 
     # ---- genesis / pruning ----
     surprise_threshold: float = 1.5
@@ -218,7 +233,8 @@ def apply_operator(params, idx, gates, z, x, cfg: Config):
 # FORWARD: run a short program of operators
 # ============================================================
 
-def forward(params, state: State, x, noise, cfg: Config):
+def forward(params, state: State, x, noise, cfg: Config, forced=None,
+            force_here=None):
     """
     Execute `compute_steps` routed operator applications.
 
@@ -237,7 +253,22 @@ def forward(params, state: State, x, noise, cfg: Config):
             query = jnp.concatenate([x, z, ctrl])
         query = query / (jnp.linalg.norm(query) + cfg.eps)
 
-        idx, gates, probs = route(params, state.alive, query, noise[s], cfg)
+        if cfg.forced_routing:
+            # Bypass the router: run the ground-truth operator.
+            f_idx = jnp.full((cfg.active_k,), forced[s], dtype=jnp.int32)
+            f_gates = jnp.zeros((cfg.active_k,)).at[0].set(1.0)
+            if cfg.forced_scope == 'output':
+                # Force only where the answer is actually produced; let the
+                # router handle reading the cues and loading the operand.
+                r_idx, r_gates, probs = route(params, state.alive, query,
+                                              noise[s], cfg)
+                idx = jnp.where(force_here, f_idx, r_idx)
+                gates = jnp.where(force_here, f_gates, r_gates)
+            else:
+                idx, gates = f_idx, f_gates
+                probs = jnp.zeros((cfg.n_experts,))
+        else:
+            idx, gates, probs = route(params, state.alive, query, noise[s], cfg)
         z = apply_operator(params, idx, gates, z, x, cfg)
 
         # program/controller state: what did we just run?
@@ -256,7 +287,7 @@ def forward(params, state: State, x, noise, cfg: Config):
 # LOSS
 # ============================================================
 
-def episode_loss(params, state: State, ep, noise, cfg: Config):
+def episode_loss(params, state: State, ep, noise, cfg: Config, forced=None):
     """
     Run one whole episode and accumulate loss on the scored positions.
 
@@ -271,7 +302,8 @@ def episode_loss(params, state: State, ep, noise, cfg: Config):
         z, t = carry
         x, y, mk, nz = inp
         st = state._replace(latent=z)
-        logits, z_new, trace = forward(params, st, x, nz, cfg)
+        logits, z_new, trace = forward(params, st, x, nz, cfg, forced,
+                                       mk > 0.5)
 
         logp = jax.nn.log_softmax(logits)
         ce = -jnp.sum(y * logp) * mk
@@ -294,8 +326,9 @@ def episode_loss(params, state: State, ep, noise, cfg: Config):
         mdl = jnp.sum(gates * novelty) / cfg.compute_steps
 
         z_next = jnp.tanh(cfg.state_decay * z + (1 - cfg.state_decay) * z_new)
-        aux = (ce, correct * mk, cfg.load_balance * lb + cfg.new_expert_penalty * mdl,
-               idx, gates)
+        reg = jnp.where(cfg.forced_routing, 0.0,
+                        cfg.load_balance * lb + cfg.new_expert_penalty * mdl)
+        aux = (ce, correct * mk, reg, idx, gates)
         return (z_next, t + 1), aux
 
     noise_seq = noise.reshape(L, cfg.compute_steps, cfg.n_experts)
@@ -327,7 +360,7 @@ def _expert_lr(state: State, cfg: Config):
 def train_step(carry, batch, cfg: Config):
     """One online episode: predict throughout -> learn once -> update stats."""
     params, mom, state = carry
-    xs, ys, mask, task_id = batch
+    xs, ys, mask, task_id, forced = batch
     L = xs.shape[0]
 
     key, k_noise = random.split(state.key)
@@ -336,7 +369,7 @@ def train_step(carry, batch, cfg: Config):
 
     (total, (ce, acc, idx_all, gate_all, z_end)), grads = jax.value_and_grad(
         episode_loss, has_aux=True
-    )((params), state, (xs, ys, mask), noise, cfg)
+    )((params), state, (xs, ys, mask), noise, cfg, forced)
 
     # ---------------- Adam, then consolidation as an update multiplier ----
     # Consolidation must not fight Adam's per-parameter scaling, so the
@@ -510,10 +543,10 @@ def zero_momentum(params):
 def eval_stream(params, state, batches, cfg: Config):
     """Frozen evaluation: no parameter updates, no exploration noise."""
     def body(_, b):
-        xs, ys, mask, task_id = b
+        xs, ys, mask, task_id, forced = b
         noise = jnp.zeros((xs.shape[0] * cfg.compute_steps * cfg.n_experts,))
         _, (ce, acc, idx_all, _, _) = episode_loss(
-            params, state, (xs, ys, mask), noise, cfg
+            params, state, (xs, ys, mask), noise, cfg, forced
         )
         return None, (ce, acc, task_id, idx_all)
 
@@ -548,11 +581,14 @@ def param_count(cfg: Config) -> int:
 #   varies with position        -> role follows DEPTH  (layer-like)
 
 @partial(jit, static_argnums=(3,))
-def probe_episode(params, state, ep, cfg: Config):
+def probe_episode(params, state, ep, cfg: Config, forced=None, mask=None):
     """Replay one episode, recording the top-1 operator and its realized effect."""
     xs = ep
+    if mask is None:
+        mask = jnp.ones((xs.shape[0],))
 
-    def body(z, x):
+    def body(z, xm):
+        x, mk = xm
         ctrl = jnp.zeros((cfg.d_ctrl,))
         idxs, deltas = [], []
         zz = z
@@ -562,7 +598,19 @@ def probe_episode(params, state, ep, cfg: Config):
             else:
                 q = jnp.concatenate([x, zz, ctrl])
             q = q / (jnp.linalg.norm(q) + cfg.eps)
-            idx, gates, _ = route(params, state.alive, q, jnp.zeros((cfg.n_experts,)), cfg)
+            if cfg.forced_routing:
+                f_idx = jnp.full((cfg.active_k,), forced[s], dtype=jnp.int32)
+                f_gates = jnp.zeros((cfg.active_k,)).at[0].set(1.0)
+                if cfg.forced_scope == 'output':
+                    r_idx, r_gates, _ = route(params, state.alive, q,
+                                              jnp.zeros((cfg.n_experts,)), cfg)
+                    idx = jnp.where(mk > 0.5, f_idx, r_idx)
+                    gates = jnp.where(mk > 0.5, f_gates, r_gates)
+                else:
+                    idx, gates = f_idx, f_gates
+            else:
+                idx, gates, _ = route(params, state.alive, q,
+                                      jnp.zeros((cfg.n_experts,)), cfg)
             z_new = apply_operator(params, idx, gates, zz, x, cfg)
             idxs.append(idx[0])
             deltas.append(z_new - zz)
@@ -571,5 +619,5 @@ def probe_episode(params, state, ep, cfg: Config):
         z_next = jnp.tanh(cfg.state_decay * z + (1 - cfg.state_decay) * zz)
         return z_next, (jnp.stack(idxs), jnp.stack(deltas))
 
-    _, out = lax.scan(body, jnp.zeros((cfg.n_state,)), xs)
+    _, out = lax.scan(body, jnp.zeros((cfg.n_state,)), (xs, mask))
     return out       # idx [L, steps], delta [L, steps, n_state]

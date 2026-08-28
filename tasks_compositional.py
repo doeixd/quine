@@ -46,6 +46,7 @@ PAD = SEP + 1               # 13
 N_SYMBOLS = PAD + 1         # 14
 
 MAX_PROG = 3                # cue region is padded to this width
+NOOP_EXPERT = N_PRIM        # expert slot 4 = identity, pads short programs
 
 PRIM_NAMES = ['A', 'B', 'C', 'D']
 XOR_MASK = np.array([1, 2, 4, 7], dtype=np.int32)
@@ -110,6 +111,10 @@ class Stream:
     targets: jnp.ndarray       # [n_ep, L, N_SYMBOLS] one-hot, token[t+1]
     mask: jnp.ndarray          # [n_ep, L] 1.0 on scored (output-slot) positions
     task_id: jnp.ndarray       # [n_ep] int, index of the program in `programs`
+    forced_idx: jnp.ndarray    # [n_ep, MAX_PROG] ground-truth operator per
+                               # compute step: primitive p -> expert p, with
+                               # trailing steps set to the no-op expert.
+                               # Used only by the supervised-routing probe.
     programs: List[Tuple[int, ...]]
     n_episodes: int
 
@@ -163,6 +168,11 @@ def make_stream(
     toks = np.stack(toks)          # [n_ep, L]
     scored = np.stack(scored)
 
+    forced = np.full((n_episodes, MAX_PROG), NOOP_EXPERT, dtype=np.int32)
+    for ep in range(n_episodes):
+        prog = programs[int(order[ep])]
+        forced[ep, :len(prog)] = np.array(prog, dtype=np.int32)
+
     inputs = jax.nn.one_hot(jnp.asarray(toks[:, :-1]), N_SYMBOLS)
     targets = jax.nn.one_hot(jnp.asarray(toks[:, 1:]), N_SYMBOLS)
     mask = jnp.asarray(scored[:, 1:])
@@ -171,6 +181,7 @@ def make_stream(
     return Stream(
         name='+'.join(program_name(p) for p in programs[:4]) + ('...' if len(programs) > 4 else ''),
         inputs=inputs, targets=targets, mask=mask, task_id=task_id,
+        forced_idx=jnp.asarray(forced),
         programs=list(programs), n_episodes=n_episodes,
     )
 

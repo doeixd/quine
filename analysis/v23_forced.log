@@ -1,0 +1,42 @@
+=== v23-forced (200910 params) ===
+    chunk 0: episodes=25000 acc=0.405
+    chunk 1: episodes=50000 acc=0.405
+    chunk 2: episodes=75000 acc=0.452
+    chunk 3: episodes=100000 acc=0.403
+    chunk 4: episodes=125000 acc=0.452
+    chunk 5: episodes=150000 acc=0.445
+    chunk 6: episodes=175000 acc=0.420
+    chunk 7: episodes=200000 acc=0.414
+    chunk 8: episodes=225000 acc=0.439
+    chunk 9: episodes=250000 acc=0.419
+    chunk 10: episodes=275000 acc=0.374
+    chunk 11: episodes=300000 acc=0.430
+  operator identity: position-consistency=0.410 task-consistency=0.368
+  phase1 final=0.430 to-criterion=None
+  zero-shot mean=0.153
+    transfer A.D      to-criterion=None final=0.296
+    transfer B.D      to-criterion=None final=0.248
+    transfer D.A      to-criterion=None final=0.305
+    transfer C.A      to-criterion=None final=0.275
+    transfer C.B      to-criterion=None final=0.398
+    transfer D.C      to-criterion=None final=0.224
+    transfer C.A.B    to-criterion=None final=0.135
+    transfer A.B.A    to-criterion=None final=0.184
+    transfer B.C.D    to-criterion=None final=0.237
+    transfer D.A.C    to-criterion=None final=0.188
+    scratch  A.D      to-criterion=None final=0.469
+    scratch  B.D      to-criterion=None final=0.141
+    scratch  D.A      to-criterion=None final=0.200
+    scratch  C.A      to-criterion=None final=0.319
+  interference: 0.404 -> 0.211 (forgetting +0.194)
+
+wrote analysis/v23_forced.json
+
+==========================================================================
+model         episodes   train  zero-shot  transfer  scratch   forget  pos-cons
+------------------------------------------------------------------------------------
+v23-forced      300000   0.430      0.153     never    never    0.194     0.410
+==========================================================================
+transfer/scratch = mean episodes to 80% on a held-out program,
+starting from the trained model vs. from scratch. Lower is better;
+transfer << scratch is the compositional-reuse result.

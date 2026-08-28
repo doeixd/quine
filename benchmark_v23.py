@@ -51,7 +51,8 @@ CRIT_WINDOW = 200         # episodes in the running-accuracy window
 # ------------------------------------------------------------------
 
 def batches(stream: T.Stream):
-    return (stream.inputs, stream.targets, stream.mask, stream.task_id)
+    return (stream.inputs, stream.targets, stream.mask, stream.task_id,
+            stream.forced_idx)
 
 
 def running(acc, w=CRIT_WINDOW):
@@ -137,7 +138,8 @@ def operator_consistency(model, programs, n_ep=120, seed=31):
         s = T.make_stream([prog], n_ep, seed=seed)
         for e in range(n_ep):
             idx, delta = v23.probe_episode(model.params, model.state,
-                                           s.inputs[e], cfg)
+                                           s.inputs[e], cfg, s.forced_idx[e],
+                                           s.mask[e])
             idx = np.asarray(idx)
             delta = np.asarray(delta)
             for step in range(cfg.compute_steps):
@@ -457,6 +459,15 @@ def main():
         'v23b-1step': lambda: V23Model('v23b-1step', match_params(
             target, base._replace(use_step_index=False,
                                   genesis_mode='plateau'), compute_steps=1)),
+        # Supervised-program diagnostic: routing is given, so this isolates
+        # whether the operator class can represent the composition at all.
+        'v23-forced': lambda: V23Model('v23-forced', base._replace(
+            forced_routing=True, use_step_index=False)),
+        # Forced only on output positions: the router still handles reading
+        # cues and loading the operand, so experts are asked to be
+        # primitives and nothing else.
+        'v23-forced-out': lambda: V23Model('v23-forced-out', base._replace(
+            forced_routing=True, forced_scope='output', use_step_index=False)),
     }
 
     results = []

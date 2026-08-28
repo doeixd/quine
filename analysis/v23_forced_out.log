@@ -1,0 +1,37 @@
+=== v23-forced-out (200910 params) ===
+    chunk 0: episodes=25000 acc=0.658
+    chunk 1: episodes=50000 acc=0.803
+    chunk 2: episodes=75000 acc=0.906
+    chunk 3: episodes=100000 acc=0.925
+    chunk 4: episodes=125000 acc=0.929
+    chunk 5: episodes=150000 acc=0.946
+    chunk 6: episodes=175000 acc=0.969
+  operator identity: position-consistency=0.203 task-consistency=0.614
+  phase1 final=0.969 to-criterion=41150
+  zero-shot mean=0.259
+    transfer A.D      to-criterion=383 final=0.680
+    transfer B.D      to-criterion=348 final=0.846
+    transfer D.A      to-criterion=400 final=0.719
+    transfer C.A      to-criterion=484 final=0.931
+    transfer C.B      to-criterion=328 final=0.286
+    transfer D.C      to-criterion=315 final=0.659
+    transfer C.A.B    to-criterion=1344 final=0.981
+    transfer A.B.A    to-criterion=1687 final=0.651
+    transfer B.C.D    to-criterion=640 final=0.477
+    transfer D.A.C    to-criterion=1205 final=0.764
+    scratch  A.D      to-criterion=None final=0.303
+    scratch  B.D      to-criterion=None final=0.194
+    scratch  D.A      to-criterion=None final=0.246
+    scratch  C.A      to-criterion=None final=0.250
+  interference: 0.962 -> 0.526 (forgetting +0.436)
+
+wrote analysis/v23_forced_out.json
+
+==========================================================================
+model         episodes   train  zero-shot  transfer  scratch   forget  pos-cons
+------------------------------------------------------------------------------------
+v23-forced-out    175000   0.969      0.259       713    never    0.436     0.203
+==========================================================================
+transfer/scratch = mean episodes to 80% on a held-out program,
+starting from the trained model vs. from scratch. Lower is better;
+transfer << scratch is the compositional-reuse result.
