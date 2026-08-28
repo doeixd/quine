@@ -1,0 +1,67 @@
+=== v23 (201294 params) ===
+  phase1 final=0.794 to-criterion=127413
+  zero-shot mean=0.278
+    transfer A.D      to-criterion=381 final=0.810
+    transfer B.D      to-criterion=3348 final=0.772
+    transfer D.A      to-criterion=454 final=0.799
+    transfer C.A      to-criterion=1789 final=0.730
+    transfer C.B      to-criterion=2575 final=0.717
+    transfer D.C      to-criterion=200 final=0.809
+    transfer C.A.B    to-criterion=3007 final=0.824
+    transfer A.B.A    to-criterion=450 final=0.751
+    transfer B.C.D    to-criterion=2756 final=0.744
+    transfer D.A.C    to-criterion=1222 final=0.769
+    scratch  A.D      to-criterion=None final=0.250
+    scratch  B.D      to-criterion=None final=0.207
+    scratch  D.A      to-criterion=None final=0.213
+    scratch  C.A      to-criterion=None final=0.192
+  interference: 0.799 -> 0.326 (forgetting +0.474)
+=== v23-1step (201038 params) ===
+  phase1 final=0.959 to-criterion=64045
+  zero-shot mean=0.265
+    transfer A.D      to-criterion=305 final=0.966
+    transfer B.D      to-criterion=850 final=0.599
+    transfer D.A      to-criterion=300 final=0.961
+    transfer C.A      to-criterion=750 final=0.944
+    transfer C.B      to-criterion=3159 final=0.954
+    transfer D.C      to-criterion=200 final=0.933
+    transfer C.A.B    to-criterion=3953 final=0.965
+    transfer A.B.A    to-criterion=820 final=0.970
+    transfer B.C.D    to-criterion=1590 final=0.939
+    transfer D.A.C    to-criterion=1093 final=0.916
+    scratch  A.D      to-criterion=None final=0.684
+    scratch  B.D      to-criterion=None final=0.248
+    scratch  D.A      to-criterion=7090 final=0.826
+    scratch  C.A      to-criterion=None final=0.591
+  interference: 0.957 -> 0.235 (forgetting +0.722)
+=== v18 (11776 params) ===
+  phase1 final=0.000 to-criterion=None
+  zero-shot mean=0.000
+    transfer A.D      to-criterion=None final=0.000
+    transfer B.D      to-criterion=None final=0.000
+    transfer D.A      to-criterion=None final=0.000
+    transfer C.A      to-criterion=None final=0.000
+    transfer C.B      to-criterion=None final=0.000
+    transfer D.C      to-criterion=None final=0.000
+    transfer C.A.B    to-criterion=None final=0.000
+    transfer A.B.A    to-criterion=None final=0.000
+    transfer B.C.D    to-criterion=None final=0.000
+    transfer D.A.C    to-criterion=None final=0.000
+    scratch  A.D      to-criterion=None final=0.000
+    scratch  B.D      to-criterion=None final=0.000
+    scratch  D.A      to-criterion=None final=0.000
+    scratch  C.A      to-criterion=None final=0.000
+  interference: 0.000 -> 0.000 (forgetting +0.000)
+
+wrote analysis/v23_benchmark.json
+
+==========================================================================
+model          params   train  zero-shot  transfer  scratch   forget
+--------------------------------------------------------------------------
+v23            201294   0.794      0.278      1618    never    0.474
+v23-1step      201038   0.959      0.265      1302     7090    0.722
+v18             11776   0.000      0.000     never    never    0.000
+==========================================================================
+transfer/scratch = mean episodes to 80% on a held-out program,
+starting from the trained model vs. from scratch. Lower is better;
+transfer << scratch is the compositional-reuse result.
