@@ -77,8 +77,20 @@ class Config(NamedTuple):
     # ---- state ----
     state_decay: float = 0.5    # carry-over of latent between observations
 
+    # ---- architecture switches (v23b) ----
+    use_step_index: bool = True   # False: router gets NO privileged "which
+                                  # step am I on" signal, so operator choice
+                                  # must follow from latent state alone
+    genesis_mode: str = 'zscore'  # 'zscore' (v23, cannot fire) | 'plateau'
+
     # ---- genesis / pruning ----
     surprise_threshold: float = 1.5
+    # plateau genesis: fire when absolute residual is high AND has stopped
+    # improving -- "the current web cannot explain this", rather than
+    # "this error is unusual relative to my recent errors".
+    genesis_abs_error: float = 0.8
+    genesis_plateau: float = 0.01
+    genesis_patience: float = 3.0
     surprise_decay: float = 0.99
     maintain_every: int = 200
     prune_usage: float = 0.5
@@ -112,6 +124,8 @@ class State(NamedTuple):
     surprise_ema: jnp.ndarray    # scalar
     err_mu: jnp.ndarray          # scalar   running mean prediction error
     err_var: jnp.ndarray         # scalar   running variance
+    prev_r: jnp.ndarray          # scalar   residual EMA at last maintenance
+    plateau_count: jnp.ndarray   # scalar   consecutive plateaued checks
     n_created: jnp.ndarray       # scalar   operators activated over lifetime
     n_pruned: jnp.ndarray        # scalar
     t: jnp.ndarray               # scalar   step counter
@@ -120,7 +134,8 @@ class State(NamedTuple):
 
 def d_query(cfg: Config) -> int:
     """Router sees: input, working memory, which step we're on, what ran last."""
-    return cfg.n_symbols + cfg.n_state + cfg.compute_steps + cfg.d_ctrl
+    step_bits = cfg.compute_steps if cfg.use_step_index else 0
+    return cfg.n_symbols + cfg.n_state + step_bits + cfg.d_ctrl
 
 
 # ============================================================
@@ -155,6 +170,8 @@ def init(key, cfg: Config):
         surprise_ema=jnp.array(0.0),
         err_mu=jnp.array(0.0),
         err_var=jnp.array(1.0),
+        prev_r=jnp.array(1e9),
+        plateau_count=jnp.array(0.0),
         n_created=jnp.array(float(cfg.n_alive_init)),
         n_pruned=jnp.array(0.0),
         t=jnp.array(0.0),
@@ -213,8 +230,11 @@ def forward(params, state: State, x, noise, cfg: Config):
     all_idx, all_gates, all_probs = [], [], []
 
     for s in range(cfg.compute_steps):
-        step_oh = jax.nn.one_hot(s, cfg.compute_steps)
-        query = jnp.concatenate([x, z, step_oh, ctrl])
+        if cfg.use_step_index:
+            step_oh = jax.nn.one_hot(s, cfg.compute_steps)
+            query = jnp.concatenate([x, z, step_oh, ctrl])
+        else:
+            query = jnp.concatenate([x, z, ctrl])
         query = query / (jnp.linalg.norm(query) + cfg.eps)
 
         idx, gates, probs = route(params, state.alive, query, noise[s], cfg)
@@ -397,7 +417,21 @@ def maintain(params, state: State, cfg: Config):
 
     # ---- genesis ----
     room = state.alive.sum() < cfg.n_experts
-    want = (state.surprise_ema > cfg.surprise_threshold) & room
+
+    if cfg.genesis_mode == 'plateau':
+        # Absolute residual that has stopped improving. A z-scored trigger
+        # is self-defeating: sustained high error drags err_mu up with it
+        # until the "surprise" vanishes, so it can never fire.
+        r = state.err_mu
+        improving = (state.prev_r - r) > cfg.genesis_plateau
+        plateau_count = jnp.where(improving, 0.0, state.plateau_count + 1.0)
+        fire = ((r > cfg.genesis_abs_error)
+                & (plateau_count >= cfg.genesis_patience))
+        want = fire & room
+        state = state._replace(prev_r=r,
+                               plateau_count=jnp.where(fire, 0.0, plateau_count))
+    else:
+        want = (state.surprise_ema > cfg.surprise_threshold) & room
     slot = jnp.argmin(state.alive)             # first dormant slot
 
     s = cfg.n_state
@@ -491,3 +525,51 @@ def param_count(cfg: Config) -> int:
     n, s, v = cfg.n_experts, cfg.n_state, cfg.n_symbols
     return (n * d_query(cfg) + n * s * s + n * s * v + n * s
             + n * cfg.d_ctrl + v * s + v)
+
+
+# ============================================================
+# OPERATOR IDENTITY DIAGNOSTIC
+# ============================================================
+# Routing trajectories only show *selection* identity: that expert 14 was
+# picked. They cannot show whether expert 14 plays the same functional role
+# wherever it is invoked.
+#
+# Note the operator weights are fixed matrices, so f_i is trivially "the
+# same function" everywhere -- comparing weights would be vacuous. What
+# varies is the *effect* it has, because that depends on the states it is
+# handed. So the diagnostic probes the realized update
+#
+#     dz = f_i(z, x) - z
+#
+# at every invocation, and asks whether that effect points in a consistent
+# direction across compute positions and across tasks.
+#
+#   consistent across positions -> role follows STATE  (primitive-like)
+#   varies with position        -> role follows DEPTH  (layer-like)
+
+@partial(jit, static_argnums=(3,))
+def probe_episode(params, state, ep, cfg: Config):
+    """Replay one episode, recording the top-1 operator and its realized effect."""
+    xs = ep
+
+    def body(z, x):
+        ctrl = jnp.zeros((cfg.d_ctrl,))
+        idxs, deltas = [], []
+        zz = z
+        for s in range(cfg.compute_steps):
+            if cfg.use_step_index:
+                q = jnp.concatenate([x, zz, jax.nn.one_hot(s, cfg.compute_steps), ctrl])
+            else:
+                q = jnp.concatenate([x, zz, ctrl])
+            q = q / (jnp.linalg.norm(q) + cfg.eps)
+            idx, gates, _ = route(params, state.alive, q, jnp.zeros((cfg.n_experts,)), cfg)
+            z_new = apply_operator(params, idx, gates, zz, x, cfg)
+            idxs.append(idx[0])
+            deltas.append(z_new - zz)
+            ctrl = jnp.sum(gates[:, None] * jnp.take(params.E_ctrl, idx, axis=0), axis=0)
+            zz = z_new
+        z_next = jnp.tanh(cfg.state_decay * z + (1 - cfg.state_decay) * zz)
+        return z_next, (jnp.stack(idxs), jnp.stack(deltas))
+
+    _, out = lax.scan(body, jnp.zeros((cfg.n_state,)), xs)
+    return out       # idx [L, steps], delta [L, steps, n_state]

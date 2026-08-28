@@ -113,6 +113,73 @@ def trajectories(idx, task_id, programs, top=3):
     return out
 
 
+def operator_consistency(model, programs, n_ep=120, seed=31):
+    """
+    Does an operator play the same functional role wherever it is invoked?
+
+    For every live expert, collect its realized effect dz = f_i(z,x) - z at
+    each invocation, group those by compute position and by task, and take
+    the mean cosine similarity between group means.
+
+    position_consistency ~ 1 -> the operator does the same thing at step 1,
+                               2 and 3: role follows STATE (primitive-like)
+    position_consistency ~ 0 -> its role depends on where in the pipeline it
+                               sits: role follows DEPTH (layer-like)
+
+    High reuse + low consistency == "same expert ID, different effective
+    role", which is exactly the failure mode reuse counts cannot see.
+    """
+    import qspn_v23 as v23
+    cfg = model.cfg
+    per_pos, per_task = {}, {}
+
+    for pi, prog in enumerate(programs):
+        s = T.make_stream([prog], n_ep, seed=seed)
+        for e in range(n_ep):
+            idx, delta = v23.probe_episode(model.params, model.state,
+                                           s.inputs[e], cfg)
+            idx = np.asarray(idx)
+            delta = np.asarray(delta)
+            for step in range(cfg.compute_steps):
+                for tok in range(idx.shape[0]):
+                    i = int(idx[tok, step])
+                    d = delta[tok, step]
+                    n = np.linalg.norm(d)
+                    if n < 1e-6:
+                        continue
+                    d = d / n
+                    per_pos.setdefault((i, step), []).append(d)
+                    per_task.setdefault((i, pi), []).append(d)
+
+    def _consistency(groups, keyfn):
+        by_expert = {}
+        for (i, g), vs in groups.items():
+            if len(vs) >= 5:
+                by_expert.setdefault(i, {})[g] = np.mean(vs, axis=0)
+        scores = {}
+        for i, gs in by_expert.items():
+            if len(gs) < 2:
+                continue
+            ks = sorted(gs)
+            sims = []
+            for a in range(len(ks)):
+                for b in range(a + 1, len(ks)):
+                    u, v = gs[ks[a]], gs[ks[b]]
+                    sims.append(float(u @ v / (np.linalg.norm(u) *
+                                               np.linalg.norm(v) + 1e-9)))
+            scores[i] = float(np.mean(sims))
+        return scores
+
+    pos = _consistency(per_pos, None)
+    tsk = _consistency(per_task, None)
+    return {
+        'position_consistency_mean': float(np.mean(list(pos.values()))) if pos else None,
+        'task_consistency_mean': float(np.mean(list(tsk.values()))) if tsk else None,
+        'per_expert_position': {str(k): round(v, 3) for k, v in sorted(pos.items())},
+        'n_experts_probed': len(pos),
+    }
+
+
 def reuse_stats(traj):
     """How much operator vocabulary is shared across tasks?"""
     tops = {k: tuple(v[0]['program']) for k, v in traj.items() if v}
@@ -240,8 +307,30 @@ def run_model(model, args, log):
     t0 = time.time()
 
     # ---------------- phase 1: learn the primitives ----------------
-    train = T.make_stream(T.TRAIN_PROGRAMS, args.train_episodes, seed=1)
-    tr = model.train(train)
+    # With --target-acc, train in chunks until the model REACHES a given
+    # training accuracy rather than a fixed episode budget. Matched-episode
+    # comparison penalises the deeper model purely for being slower to
+    # optimise; matched-accuracy asks the architectural question instead.
+    if args.target_acc:
+        chunks, seen = [], 0
+        for c in range(args.max_chunks):
+            part = T.make_stream(T.TRAIN_PROGRAMS, args.chunk, seed=100 + c)
+            o = model.train(part)
+            chunks.append(o)
+            seen += args.chunk
+            cur = o['acc'][-CRIT_WINDOW:].mean()
+            log(f"    chunk {c}: episodes={seen} acc={cur:.3f}")
+            if cur >= args.target_acc:
+                break
+        tr = {k: (np.concatenate([c[k] for c in chunks])
+                  if chunks[0][k] is not None else None)
+              for k in ('ce', 'acc', 'task_id', 'idx')}
+        train = T.make_stream(T.TRAIN_PROGRAMS, args.chunk, seed=100)
+        res['episodes_used'] = seen
+    else:
+        train = T.make_stream(T.TRAIN_PROGRAMS, args.train_episodes, seed=1)
+        tr = model.train(train)
+        res['episodes_used'] = args.train_episodes
     r = running(tr['acc'])
     res['phase1'] = {
         'final_acc': float(tr['acc'][-CRIT_WINDOW:].mean()),
@@ -253,6 +342,16 @@ def run_model(model, args, log):
         traj = trajectories(tr['idx'], tr['task_id'], train.programs)
         res['phase1']['trajectories'] = traj
         res['phase1']['reuse'] = reuse_stats(traj)
+    if isinstance(model, V23Model):
+        res['phase1']['operator_identity'] = operator_consistency(
+            model, train.programs)
+        oi = res['phase1']['operator_identity']
+        # position-consistency is undefined for a 1-step model: there is
+        # only one position, so there are no pairs to compare.
+        fmt = lambda v: f"{v:.3f}" if v is not None else 'n/a'
+        log(f"  operator identity: position-consistency="
+            f"{fmt(oi['position_consistency_mean'])} "
+            f"task-consistency={fmt(oi['task_consistency_mean'])}")
     log(f"  phase1 final={res['phase1']['final_acc']:.3f} "
         f"to-criterion={res['phase1']['episodes_to_criterion']}")
 
@@ -332,6 +431,10 @@ def main():
     ap.add_argument('--transfer-episodes', type=int, default=6000)
     ap.add_argument('--n-scratch', type=int, default=3)
     ap.add_argument('--models', default='v23,v23-1step,v18')
+    ap.add_argument('--target-acc', type=float, default=None,
+                    help='train to this accuracy instead of a fixed budget')
+    ap.add_argument('--chunk', type=int, default=25000)
+    ap.add_argument('--max-chunks', type=int, default=16)
     ap.add_argument('--out', default='analysis/v23_benchmark.json')
     args = ap.parse_args()
 
@@ -347,6 +450,13 @@ def main():
         'v23-1step': lambda: V23Model(
             'v23-1step', match_params(target, base, compute_steps=1)),
         'v18': lambda: V18Model('v18'),
+        # v23b: no step index (so operator choice must follow from latent
+        # state, not pipeline position) + plateau-based genesis.
+        'v23b': lambda: V23Model('v23b', base._replace(
+            use_step_index=False, genesis_mode='plateau')),
+        'v23b-1step': lambda: V23Model('v23b-1step', match_params(
+            target, base._replace(use_step_index=False,
+                                  genesis_mode='plateau'), compute_steps=1)),
     }
 
     results = []
@@ -364,18 +474,21 @@ def main():
 
     # ---- summary table ----
     log('\n' + '=' * 74)
-    log(f"{'model':<12}{'params':>9}{'train':>8}{'zero-shot':>11}"
-        f"{'transfer':>10}{'scratch':>9}{'forget':>9}")
-    log('-' * 74)
+    log(f"{'model':<12}{'episodes':>10}{'train':>8}{'zero-shot':>11}"
+        f"{'transfer':>10}{'scratch':>9}{'forget':>9}{'pos-cons':>10}")
+    log('-' * 84)
     for r in results:
         tr = [v['episodes_to_criterion'] for v in r['transfer'].values()]
         sc = [v['episodes_to_criterion'] for v in r['scratch'].values()]
         f_ = lambda xs: (f"{np.mean([x for x in xs if x is not None]):.0f}"
                          if any(x is not None for x in xs) else 'never')
-        log(f"{r['model']:<12}{r['n_params']:>9}"
+        oi = r['phase1'].get('operator_identity') or {}
+        pc = oi.get('position_consistency_mean')
+        log(f"{r['model']:<12}{r.get('episodes_used', 0):>10}"
             f"{r['phase1']['final_acc']:>8.3f}{r['zero_shot_mean']:>11.3f}"
             f"{f_(tr):>10}{f_(sc):>9}"
-            f"{r['interference']['forgetting']:>9.3f}")
+            f"{r['interference']['forgetting']:>9.3f}"
+            f"{(f'{pc:.3f}' if pc is not None else '-'):>10}")
     log('=' * 74)
     log('transfer/scratch = mean episodes to 80% on a held-out program,')
     log('starting from the trained model vs. from scratch. Lower is better;')

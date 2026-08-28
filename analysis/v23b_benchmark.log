@@ -1,0 +1,131 @@
+=== v23 (201294 params) ===
+    chunk 0: episodes=25000 acc=0.390
+    chunk 1: episodes=50000 acc=0.586
+    chunk 2: episodes=75000 acc=0.700
+    chunk 3: episodes=100000 acc=0.759
+    chunk 4: episodes=125000 acc=0.829
+    chunk 5: episodes=150000 acc=0.841
+    chunk 6: episodes=175000 acc=0.876
+    chunk 7: episodes=200000 acc=0.910
+    chunk 8: episodes=225000 acc=0.894
+    chunk 9: episodes=250000 acc=0.895
+    chunk 10: episodes=275000 acc=0.924
+    chunk 11: episodes=300000 acc=0.931
+  operator identity: position-consistency=0.249 task-consistency=0.461
+  phase1 final=0.931 to-criterion=93264
+  zero-shot mean=0.309
+    transfer A.D      to-criterion=232 final=0.817
+    transfer B.D      to-criterion=2875 final=0.781
+    transfer D.A      to-criterion=253 final=0.826
+    transfer C.A      to-criterion=480 final=0.896
+    transfer C.B      to-criterion=2617 final=0.766
+    transfer D.C      to-criterion=200 final=0.839
+    transfer C.A.B    to-criterion=2100 final=0.801
+    transfer A.B.A    to-criterion=289 final=0.723
+    transfer B.C.D    to-criterion=3916 final=0.743
+    transfer D.A.C    to-criterion=529 final=0.845
+    scratch  A.D      to-criterion=None final=0.250
+    scratch  B.D      to-criterion=None final=0.207
+    scratch  D.A      to-criterion=None final=0.213
+    scratch  C.A      to-criterion=None final=0.192
+  interference: 0.942 -> 0.258 (forgetting +0.684)
+=== v23-1step (201038 params) ===
+    chunk 0: episodes=25000 acc=0.336
+    chunk 1: episodes=50000 acc=0.694
+    chunk 2: episodes=75000 acc=0.901
+    chunk 3: episodes=100000 acc=0.938
+    chunk 4: episodes=125000 acc=0.951
+  operator identity: position-consistency=n/a task-consistency=0.472
+  phase1 final=0.951 to-criterion=57040
+  zero-shot mean=0.256
+    transfer A.D      to-criterion=335 final=0.959
+    transfer B.D      to-criterion=5146 final=0.954
+    transfer D.A      to-criterion=394 final=0.955
+    transfer C.A      to-criterion=248 final=0.915
+    transfer C.B      to-criterion=828 final=0.967
+    transfer D.C      to-criterion=200 final=0.946
+    transfer C.A.B    to-criterion=1043 final=0.914
+    transfer A.B.A    to-criterion=1998 final=0.920
+    transfer B.C.D    to-criterion=2659 final=0.985
+    transfer D.A.C    to-criterion=348 final=0.938
+    scratch  A.D      to-criterion=None final=0.684
+    scratch  B.D      to-criterion=None final=0.248
+    scratch  D.A      to-criterion=7090 final=0.826
+    scratch  C.A      to-criterion=None final=0.591
+  interference: 0.941 -> 0.259 (forgetting +0.683)
+=== v23b (200910 params) ===
+    chunk 0: episodes=25000 acc=0.164
+    chunk 1: episodes=50000 acc=0.291
+    chunk 2: episodes=75000 acc=0.476
+    chunk 3: episodes=100000 acc=0.590
+    chunk 4: episodes=125000 acc=0.649
+    chunk 5: episodes=150000 acc=0.714
+    chunk 6: episodes=175000 acc=0.659
+    chunk 7: episodes=200000 acc=0.710
+    chunk 8: episodes=225000 acc=0.756
+    chunk 9: episodes=250000 acc=0.762
+    chunk 10: episodes=275000 acc=0.666
+    chunk 11: episodes=300000 acc=0.841
+  operator identity: position-consistency=0.307 task-consistency=0.678
+  phase1 final=0.841 to-criterion=221563
+  zero-shot mean=0.317
+    transfer A.D      to-criterion=943 final=0.720
+    transfer B.D      to-criterion=None final=0.371
+    transfer D.A      to-criterion=950 final=0.762
+    transfer C.A      to-criterion=None final=0.695
+    transfer C.B      to-criterion=3742 final=0.686
+    transfer D.C      to-criterion=200 final=0.769
+    transfer C.A.B    to-criterion=None final=0.569
+    transfer A.B.A    to-criterion=None final=0.561
+    transfer B.C.D    to-criterion=None final=0.559
+    transfer D.A.C    to-criterion=4044 final=0.734
+    scratch  A.D      to-criterion=None final=0.206
+    scratch  B.D      to-criterion=None final=0.172
+    scratch  D.A      to-criterion=None final=0.262
+    scratch  C.A      to-criterion=None final=0.160
+  interference: 0.760 -> 0.218 (forgetting +0.542)
+=== v23b-1step (200910 params) ===
+    chunk 0: episodes=25000 acc=0.170
+    chunk 1: episodes=50000 acc=0.398
+    chunk 2: episodes=75000 acc=0.700
+    chunk 3: episodes=100000 acc=0.854
+    chunk 4: episodes=125000 acc=0.880
+    chunk 5: episodes=150000 acc=0.832
+    chunk 6: episodes=175000 acc=0.825
+    chunk 7: episodes=200000 acc=0.822
+    chunk 8: episodes=225000 acc=0.910
+    chunk 9: episodes=250000 acc=0.924
+    chunk 10: episodes=275000 acc=0.949
+    chunk 11: episodes=300000 acc=0.921
+  operator identity: position-consistency=n/a task-consistency=0.594
+  phase1 final=0.921 to-criterion=85488
+  zero-shot mean=0.261
+    transfer A.D      to-criterion=751 final=0.950
+    transfer B.D      to-criterion=1760 final=0.910
+    transfer D.A      to-criterion=1125 final=0.911
+    transfer C.A      to-criterion=546 final=0.905
+    transfer C.B      to-criterion=4163 final=0.969
+    transfer D.C      to-criterion=200 final=0.944
+    transfer C.A.B    to-criterion=2603 final=0.994
+    transfer A.B.A    to-criterion=3388 final=0.969
+    transfer B.C.D    to-criterion=4010 final=0.956
+    transfer D.A.C    to-criterion=2177 final=0.949
+    scratch  A.D      to-criterion=7461 final=0.785
+    scratch  B.D      to-criterion=None final=0.230
+    scratch  D.A      to-criterion=7794 final=0.752
+    scratch  C.A      to-criterion=None final=0.564
+  interference: 0.921 -> 0.227 (forgetting +0.694)
+
+wrote analysis/v23b_benchmark.json
+
+==========================================================================
+model         episodes   train  zero-shot  transfer  scratch   forget  pos-cons
+------------------------------------------------------------------------------------
+v23             300000   0.931      0.309      1349    never    0.684     0.249
+v23-1step       125000   0.951      0.256      1320     7090    0.683         -
+v23b            300000   0.841      0.317      1976    never    0.542     0.307
+v23b-1step      300000   0.921      0.261      2072     7628    0.694         -
+==========================================================================
+transfer/scratch = mean episodes to 80% on a held-out program,
+starting from the trained model vs. from scratch. Lower is better;
+transfer << scratch is the compositional-reuse result.
