@@ -468,6 +468,11 @@ def main():
         # primitives and nothing else.
         'v23-forced-out': lambda: V23Model('v23-forced-out', base._replace(
             forced_routing=True, forced_scope='output', use_step_index=False)),
+        # Scaffold then withdraw: correct routing early, decaying to none.
+        # Does the forced solution survive the router taking over?
+        'v23-anneal': lambda: V23Model('v23-anneal', base._replace(
+            forced_routing=True, forced_scope='output', use_step_index=False,
+            force_anneal=3e-5)),
     }
 
     results = []

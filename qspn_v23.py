@@ -90,6 +90,13 @@ class Config(NamedTuple):
                                   #   loading x), which conflates "primitives
                                   #   don't compose" with "primitives can't
                                   #   also be the loader".
+    force_anneal: float = 0.0     # >0: probability of forcing decays as
+                                  # exp(-rate * t), so the model is scaffolded
+                                  # by correct routing early and must hold the
+                                  # solution on its own later. Tests whether
+                                  # the forced solution is STABLE once
+                                  # supervision is withdrawn, or whether the
+                                  # router collapses back to depth-ordering.
     forced_routing: bool = False  # supervised-program diagnostic: the router
                                   # is bypassed and compute step s executes
                                   # the s-th primitive of the true program
@@ -287,7 +294,8 @@ def forward(params, state: State, x, noise, cfg: Config, forced=None,
 # LOSS
 # ============================================================
 
-def episode_loss(params, state: State, ep, noise, cfg: Config, forced=None):
+def episode_loss(params, state: State, ep, noise, cfg: Config, forced=None,
+                 force_flag=None):
     """
     Run one whole episode and accumulate loss on the scored positions.
 
@@ -297,13 +305,15 @@ def episode_loss(params, state: State, ep, noise, cfg: Config, forced=None):
     """
     xs, ys, mask = ep
     L = xs.shape[0]
+    if force_flag is None:
+        force_flag = jnp.ones((L,))
 
     def body(carry, inp):
         z, t = carry
-        x, y, mk, nz = inp
+        x, y, mk, nz, ff = inp
         st = state._replace(latent=z)
         logits, z_new, trace = forward(params, st, x, nz, cfg, forced,
-                                       mk > 0.5)
+                                       (mk > 0.5) & (ff > 0.5))
 
         logp = jax.nn.log_softmax(logits)
         ce = -jnp.sum(y * logp) * mk
@@ -333,7 +343,8 @@ def episode_loss(params, state: State, ep, noise, cfg: Config, forced=None):
 
     noise_seq = noise.reshape(L, cfg.compute_steps, cfg.n_experts)
     (z_end, _), aux = lax.scan(
-        body, (jnp.zeros((cfg.n_state,)), 0), (xs, ys, mask, noise_seq)
+        body, (jnp.zeros((cfg.n_state,)), 0),
+        (xs, ys, mask, noise_seq, force_flag)
     )
     ce_all, corr_all, reg_all, idx_all, gate_all = aux
 
@@ -363,13 +374,18 @@ def train_step(carry, batch, cfg: Config):
     xs, ys, mask, task_id, forced = batch
     L = xs.shape[0]
 
-    key, k_noise = random.split(state.key)
+    key, k_noise, k_force = random.split(state.key, 3)
+    if cfg.force_anneal > 0.0:
+        p_force = jnp.exp(-cfg.force_anneal * state.t)
+        force_flag = (random.uniform(k_force, (L,)) < p_force).astype(jnp.float32)
+    else:
+        force_flag = jnp.ones((L,))
     scale = cfg.gumbel_scale * jnp.exp(-cfg.gumbel_anneal * state.t)
     noise = random.gumbel(k_noise, (L, cfg.compute_steps, cfg.n_experts)) * scale
 
     (total, (ce, acc, idx_all, gate_all, z_end)), grads = jax.value_and_grad(
         episode_loss, has_aux=True
-    )((params), state, (xs, ys, mask), noise, cfg, forced)
+    )((params), state, (xs, ys, mask), noise, cfg, forced, force_flag)
 
     # ---------------- Adam, then consolidation as an update multiplier ----
     # Consolidation must not fight Adam's per-parameter scaling, so the
@@ -545,8 +561,9 @@ def eval_stream(params, state, batches, cfg: Config):
     def body(_, b):
         xs, ys, mask, task_id, forced = b
         noise = jnp.zeros((xs.shape[0] * cfg.compute_steps * cfg.n_experts,))
+        ff = jnp.zeros((xs.shape[0],)) if cfg.force_anneal > 0 else None
         _, (ce, acc, idx_all, _, _) = episode_loss(
-            params, state, (xs, ys, mask), noise, cfg, forced
+            params, state, (xs, ys, mask), noise, cfg, forced, ff
         )
         return None, (ce, acc, task_id, idx_all)
 
