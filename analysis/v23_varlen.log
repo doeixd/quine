@@ -1,0 +1,42 @@
+=== v23-varlen (200910 params) ===
+    chunk 0: episodes=25000 acc=0.295
+    chunk 1: episodes=50000 acc=0.624
+    chunk 2: episodes=75000 acc=0.831
+    chunk 3: episodes=100000 acc=0.832
+    chunk 4: episodes=125000 acc=0.901
+    chunk 5: episodes=150000 acc=0.869
+    chunk 6: episodes=175000 acc=0.904
+    chunk 7: episodes=200000 acc=0.278
+    chunk 8: episodes=225000 acc=0.351
+    chunk 9: episodes=250000 acc=0.441
+    chunk 10: episodes=275000 acc=0.186
+    chunk 11: episodes=300000 acc=0.287
+  operator identity: position-consistency=0.461 task-consistency=0.756
+  phase1 final=0.287 to-criterion=65063
+  zero-shot mean=0.127
+    transfer A.D      to-criterion=None final=0.125
+    transfer B.D      to-criterion=None final=0.110
+    transfer D.A      to-criterion=None final=0.111
+    transfer C.A      to-criterion=None final=0.124
+    transfer C.B      to-criterion=None final=0.237
+    transfer D.C      to-criterion=None final=0.188
+    transfer C.A.B    to-criterion=None final=0.146
+    transfer A.B.A    to-criterion=None final=0.136
+    transfer B.C.D    to-criterion=None final=0.115
+    transfer D.A.C    to-criterion=None final=0.126
+    scratch  A.D      to-criterion=None final=0.505
+    scratch  B.D      to-criterion=None final=0.245
+    scratch  D.A      to-criterion=None final=0.510
+    scratch  C.A      to-criterion=None final=0.380
+  interference: 0.288 -> 0.147 (forgetting +0.141)
+
+wrote analysis/v23_varlen.json
+
+==========================================================================
+model         episodes   train  zero-shot  transfer  scratch   forget  pos-cons
+------------------------------------------------------------------------------------
+v23-varlen      300000   0.287      0.127     never    never    0.141     0.461
+==========================================================================
+transfer/scratch = mean episodes to 80% on a held-out program,
+starting from the trained model vs. from scratch. Lower is better;
+transfer << scratch is the compositional-reuse result.

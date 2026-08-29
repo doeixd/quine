@@ -90,6 +90,14 @@ class Config(NamedTuple):
                                   #   loading x), which conflates "primitives
                                   #   don't compose" with "primitives can't
                                   #   also be the loader".
+    variable_steps: bool = False  # program length varies per episode (taken
+                                  # from the true program). An operator at
+                                  # position 1 is then the LAST operator for a
+                                  # 1-primitive program and the FIRST for a
+                                  # 3-primitive one, so there is no stable
+                                  # "step 3 = just before decode" slot to
+                                  # specialize into. Attacks the depth
+                                  # attractor itself rather than its cue.
     force_anneal: float = 0.0     # >0: probability of forcing decays as
                                   # exp(-rate * t), so the model is scaffolded
                                   # by correct routing early and must hold the
@@ -119,6 +127,7 @@ class Config(NamedTuple):
     min_age: float = 2000.0
 
     # ---- misc ----
+    noop_expert: int = 4        # expert slot used to pad short programs
     n_task_buckets: int = 32    # diversity is counted over hashed task ids
     eps: float = 1e-6
 
@@ -241,7 +250,7 @@ def apply_operator(params, idx, gates, z, x, cfg: Config):
 # ============================================================
 
 def forward(params, state: State, x, noise, cfg: Config, forced=None,
-            force_here=None):
+            force_here=None, n_steps=None):
     """
     Execute `compute_steps` routed operator applications.
 
@@ -276,7 +285,14 @@ def forward(params, state: State, x, noise, cfg: Config, forced=None,
                 probs = jnp.zeros((cfg.n_experts,))
         else:
             idx, gates, probs = route(params, state.alive, query, noise[s], cfg)
-        z = apply_operator(params, idx, gates, z, x, cfg)
+        z_applied = apply_operator(params, idx, gates, z, x, cfg)
+        if cfg.variable_steps:
+            # Steps beyond this episode's program length are skipped: the
+            # state passes through untouched and decode happens earlier.
+            active = (s < n_steps)
+            z = jnp.where(active, z_applied, z)
+        else:
+            z = z_applied
 
         # program/controller state: what did we just run?
         ctrl = jnp.sum(gates[:, None] * jnp.take(params.E_ctrl, idx, axis=0), axis=0)
@@ -295,7 +311,7 @@ def forward(params, state: State, x, noise, cfg: Config, forced=None,
 # ============================================================
 
 def episode_loss(params, state: State, ep, noise, cfg: Config, forced=None,
-                 force_flag=None):
+                 force_flag=None, n_steps=None):
     """
     Run one whole episode and accumulate loss on the scored positions.
 
@@ -313,7 +329,7 @@ def episode_loss(params, state: State, ep, noise, cfg: Config, forced=None,
         x, y, mk, nz, ff = inp
         st = state._replace(latent=z)
         logits, z_new, trace = forward(params, st, x, nz, cfg, forced,
-                                       (mk > 0.5) & (ff > 0.5))
+                                       (mk > 0.5) & (ff > 0.5), n_steps)
 
         logp = jax.nn.log_softmax(logits)
         ce = -jnp.sum(y * logp) * mk
@@ -383,9 +399,12 @@ def train_step(carry, batch, cfg: Config):
     scale = cfg.gumbel_scale * jnp.exp(-cfg.gumbel_anneal * state.t)
     noise = random.gumbel(k_noise, (L, cfg.compute_steps, cfg.n_experts)) * scale
 
+    # this episode's true program length (non-padding entries)
+    n_steps = jnp.sum(forced < cfg.noop_expert)
     (total, (ce, acc, idx_all, gate_all, z_end)), grads = jax.value_and_grad(
         episode_loss, has_aux=True
-    )((params), state, (xs, ys, mask), noise, cfg, forced, force_flag)
+    )((params), state, (xs, ys, mask), noise, cfg, forced, force_flag,
+      n_steps)
 
     # ---------------- Adam, then consolidation as an update multiplier ----
     # Consolidation must not fight Adam's per-parameter scaling, so the
@@ -562,8 +581,9 @@ def eval_stream(params, state, batches, cfg: Config):
         xs, ys, mask, task_id, forced = b
         noise = jnp.zeros((xs.shape[0] * cfg.compute_steps * cfg.n_experts,))
         ff = jnp.zeros((xs.shape[0],)) if cfg.force_anneal > 0 else None
+        n_steps = jnp.sum(forced < cfg.noop_expert)
         _, (ce, acc, idx_all, _, _) = episode_loss(
-            params, state, (xs, ys, mask), noise, cfg, forced, ff
+            params, state, (xs, ys, mask), noise, cfg, forced, ff, n_steps
         )
         return None, (ce, acc, task_id, idx_all)
 

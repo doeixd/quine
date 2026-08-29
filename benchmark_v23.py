@@ -470,6 +470,16 @@ def main():
             forced_routing=True, forced_scope='output', use_step_index=False)),
         # Scaffold then withdraw: correct routing early, decaying to none.
         # Does the forced solution survive the router taking over?
+        # Variable program length: destroys "step N" as a stable category.
+        'v23-varlen': lambda: V23Model('v23-varlen', base._replace(
+            variable_steps=True, use_step_index=False,
+            genesis_mode='plateau')),
+        # Same, with genesis disabled. Plateau genesis fires on every
+        # maintenance check while the residual is high and flat, which
+        # injects fresh operators into a converged solution and collapses
+        # it. This isolates the variable-length question from that.
+        'v23-varlen-nogen': lambda: V23Model('v23-varlen-nogen', base._replace(
+            variable_steps=True, use_step_index=False)),
         'v23-anneal': lambda: V23Model('v23-anneal', base._replace(
             forced_routing=True, forced_scope='output', use_step_index=False,
             force_anneal=3e-5)),

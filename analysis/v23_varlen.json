@@ -1,0 +1,453 @@
+{
+  "config": {
+    "train_episodes": 100000,
+    "transfer_episodes": 8000,
+    "n_scratch": 4,
+    "models": "v23-varlen",
+    "target_acc": 0.95,
+    "chunk": 25000,
+    "max_chunks": 12,
+    "out": "analysis/v23_varlen.json"
+  },
+  "results": [
+    {
+      "model": "v23-varlen",
+      "n_params": 200910,
+      "episodes_used": 300000,
+      "phase1": {
+        "final_acc": 0.2874999940395355,
+        "cumulative_loss": 341001.6875,
+        "episodes_to_criterion": 65063,
+        "curve": [
+          0.11500000208616257,
+          0.20125000178813934,
+          0.4000000059604645,
+          0.612500011920929,
+          0.7200000286102295,
+          0.8187500238418579,
+          0.8174999952316284,
+          0.8675000071525574,
+          0.8812500238418579,
+          0.8924999833106995,
+          0.8212500214576721,
+          0.9387500286102295,
+          0.5687500238418579,
+          0.33125001192092896,
+          0.25,
+          0.32124999165534973,
+          0.4362500011920929,
+          0.39500001072883606,
+          0.3787499964237213,
+          0.14124999940395355,
+          0.2874999940395355
+        ],
+        "trajectories": {
+          "A": [
+            {
+              "program": [
+                2,
+                19,
+                67
+              ],
+              "count": 36
+            },
+            {
+              "program": [
+                2,
+                67,
+                67
+              ],
+              "count": 31
+            },
+            {
+              "program": [
+                2,
+                42,
+                48
+              ],
+              "count": 31
+            }
+          ],
+          "B": [
+            {
+              "program": [
+                2,
+                67,
+                67
+              ],
+              "count": 52
+            },
+            {
+              "program": [
+                2,
+                42,
+                48
+              ],
+              "count": 32
+            },
+            {
+              "program": [
+                2,
+                42,
+                42
+              ],
+              "count": 21
+            }
+          ],
+          "C": [
+            {
+              "program": [
+                2,
+                67,
+                67
+              ],
+              "count": 31
+            },
+            {
+              "program": [
+                2,
+                42,
+                48
+              ],
+              "count": 22
+            },
+            {
+              "program": [
+                2,
+                67,
+                29
+              ],
+              "count": 19
+            }
+          ],
+          "D": [
+            {
+              "program": [
+                2,
+                42,
+                27
+              ],
+              "count": 28
+            },
+            {
+              "program": [
+                2,
+                42,
+                48
+              ],
+              "count": 19
+            },
+            {
+              "program": [
+                2,
+                67,
+                42
+              ],
+              "count": 17
+            }
+          ],
+          "A.B": [
+            {
+              "program": [
+                52,
+                42,
+                5
+              ],
+              "count": 30
+            },
+            {
+              "program": [
+                52,
+                67,
+                25
+              ],
+              "count": 28
+            },
+            {
+              "program": [
+                52,
+                67,
+                5
+              ],
+              "count": 19
+            }
+          ],
+          "B.A": [
+            {
+              "program": [
+                52,
+                67,
+                5
+              ],
+              "count": 30
+            },
+            {
+              "program": [
+                52,
+                42,
+                5
+              ],
+              "count": 29
+            },
+            {
+              "program": [
+                52,
+                67,
+                25
+              ],
+              "count": 24
+            }
+          ],
+          "C.D": [
+            {
+              "program": [
+                52,
+                42,
+                5
+              ],
+              "count": 29
+            },
+            {
+              "program": [
+                52,
+                67,
+                5
+              ],
+              "count": 24
+            },
+            {
+              "program": [
+                52,
+                67,
+                25
+              ],
+              "count": 22
+            }
+          ],
+          "A.C": [
+            {
+              "program": [
+                52,
+                42,
+                5
+              ],
+              "count": 24
+            },
+            {
+              "program": [
+                52,
+                67,
+                5
+              ],
+              "count": 22
+            },
+            {
+              "program": [
+                52,
+                67,
+                22
+              ],
+              "count": 21
+            }
+          ],
+          "B.C": [
+            {
+              "program": [
+                52,
+                67,
+                5
+              ],
+              "count": 24
+            },
+            {
+              "program": [
+                52,
+                67,
+                67
+              ],
+              "count": 23
+            },
+            {
+              "program": [
+                52,
+                67,
+                25
+              ],
+              "count": 22
+            }
+          ],
+          "D.B": [
+            {
+              "program": [
+                52,
+                67,
+                5
+              ],
+              "count": 30
+            },
+            {
+              "program": [
+                52,
+                42,
+                5
+              ],
+              "count": 20
+            },
+            {
+              "program": [
+                52,
+                67,
+                25
+              ],
+              "count": 19
+            }
+          ]
+        },
+        "reuse": {
+          "distinct_operators_used": 7,
+          "mean_operators_per_task": 2.8,
+          "reuse_ratio": 4.0,
+          "distinct_programs": 5,
+          "n_tasks": 10
+        },
+        "operator_identity": {
+          "position_consistency_mean": 0.4611636667528696,
+          "task_consistency_mean": 0.7561755608103293,
+          "per_expert_position": {
+            "3": 0.552,
+            "4": 0.218,
+            "5": 0.573,
+            "8": 0.008,
+            "15": 0.829,
+            "16": 0.71,
+            "17": 0.343,
+            "21": 0.652,
+            "24": 0.697,
+            "25": 0.338,
+            "26": -0.236,
+            "29": 0.464,
+            "31": 0.548,
+            "34": 0.485,
+            "37": 0.322,
+            "39": 0.303,
+            "40": 0.43,
+            "41": 0.609,
+            "42": 0.757,
+            "46": 0.615,
+            "47": 0.421,
+            "54": -0.04,
+            "55": 0.311,
+            "56": 0.599,
+            "58": -0.219,
+            "59": 0.16,
+            "60": 0.693,
+            "62": 0.295,
+            "63": 0.875,
+            "66": 0.61,
+            "67": 0.497,
+            "69": 0.887,
+            "71": 0.655,
+            "74": 0.291,
+            "76": 0.507,
+            "80": 0.657,
+            "83": 0.556,
+            "88": 0.554
+          },
+          "n_experts_probed": 38
+        },
+        "alive_experts": 90,
+        "operators_created": 101,
+        "operators_pruned": 11
+      },
+      "zero_shot": {
+        "A.D": 0.10374999791383743,
+        "B.D": 0.15000000596046448,
+        "D.A": 0.1237500011920929,
+        "C.A": 0.13500000536441803,
+        "C.B": 0.11874999850988388,
+        "D.C": 0.12999999523162842,
+        "C.A.B": 0.1262499988079071,
+        "A.B.A": 0.13375000655651093,
+        "B.C.D": 0.13124999403953552,
+        "D.A.C": 0.11874999850988388
+      },
+      "zero_shot_mean": 0.12712500020861625,
+      "transfer": {
+        "A.D": {
+          "episodes_to_criterion": null,
+          "final_acc": 0.125,
+          "cumulative_loss": 17069.7421875
+        },
+        "B.D": {
+          "episodes_to_criterion": null,
+          "final_acc": 0.10999999940395355,
+          "cumulative_loss": 17086.25390625
+        },
+        "D.A": {
+          "episodes_to_criterion": null,
+          "final_acc": 0.11124999821186066,
+          "cumulative_loss": 17070.2109375
+        },
+        "C.A": {
+          "episodes_to_criterion": null,
+          "final_acc": 0.1237500011920929,
+          "cumulative_loss": 17200.572265625
+        },
+        "C.B": {
+          "episodes_to_criterion": null,
+          "final_acc": 0.23749999701976776,
+          "cumulative_loss": 16510.28125
+        },
+        "D.C": {
+          "episodes_to_criterion": null,
+          "final_acc": 0.1875,
+          "cumulative_loss": 16789.8125
+        },
+        "C.A.B": {
+          "episodes_to_criterion": null,
+          "final_acc": 0.14624999463558197,
+          "cumulative_loss": 17200.70703125
+        },
+        "A.B.A": {
+          "episodes_to_criterion": null,
+          "final_acc": 0.13625000417232513,
+          "cumulative_loss": 17204.39453125
+        },
+        "B.C.D": {
+          "episodes_to_criterion": null,
+          "final_acc": 0.11500000208616257,
+          "cumulative_loss": 17200.01171875
+        },
+        "D.A.C": {
+          "episodes_to_criterion": null,
+          "final_acc": 0.1262499988079071,
+          "cumulative_loss": 17252.9765625
+        }
+      },
+      "scratch": {
+        "A.D": {
+          "episodes_to_criterion": null,
+          "final_acc": 0.5049999952316284
+        },
+        "B.D": {
+          "episodes_to_criterion": null,
+          "final_acc": 0.24500000476837158
+        },
+        "D.A": {
+          "episodes_to_criterion": null,
+          "final_acc": 0.5099999904632568
+        },
+        "C.A": {
+          "episodes_to_criterion": null,
+          "final_acc": 0.3799999952316284
+        }
+      },
+      "interference": {
+        "train_acc_before": 0.2879999876022339,
+        "train_acc_after_learning_heldout": 0.14650000631809235,
+        "forgetting": 0.14149998128414154
+      },
+      "wall_seconds": 599.8
+    }
+  ]
+}

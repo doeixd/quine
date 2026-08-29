@@ -1,0 +1,36 @@
+=== v23-varlen-nogen (200910 params) ===
+    chunk 0: episodes=25000 acc=0.441
+    chunk 1: episodes=50000 acc=0.626
+    chunk 2: episodes=75000 acc=0.811
+    chunk 3: episodes=100000 acc=0.853
+    chunk 4: episodes=125000 acc=0.892
+    chunk 5: episodes=150000 acc=0.961
+  operator identity: position-consistency=0.239 task-consistency=0.559
+  phase1 final=0.961 to-criterion=64815
+  zero-shot mean=0.251
+    transfer A.D      to-criterion=732 final=0.901
+    transfer B.D      to-criterion=1340 final=0.853
+    transfer D.A      to-criterion=1146 final=0.906
+    transfer C.A      to-criterion=1055 final=0.938
+    transfer C.B      to-criterion=828 final=0.935
+    transfer D.C      to-criterion=200 final=0.935
+    transfer C.A.B    to-criterion=3889 final=0.835
+    transfer A.B.A    to-criterion=3889 final=0.772
+    transfer B.C.D    to-criterion=3580 final=0.765
+    transfer D.A.C    to-criterion=2116 final=0.771
+    scratch  A.D      to-criterion=None final=0.505
+    scratch  B.D      to-criterion=None final=0.245
+    scratch  D.A      to-criterion=None final=0.510
+    scratch  C.A      to-criterion=None final=0.354
+  interference: 0.960 -> 0.264 (forgetting +0.695)
+
+wrote analysis/v23_varlen_nogen.json
+
+==========================================================================
+model         episodes   train  zero-shot  transfer  scratch   forget  pos-cons
+------------------------------------------------------------------------------------
+v23-varlen-nogen    150000   0.961      0.251      1878    never    0.695     0.239
+==========================================================================
+transfer/scratch = mean episodes to 80% on a held-out program,
+starting from the trained model vs. from scratch. Lower is better;
+transfer << scratch is the compositional-reuse result.
