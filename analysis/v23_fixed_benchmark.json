@@ -1,0 +1,1819 @@
+{
+  "config": {
+    "train_episodes": 100000,
+    "transfer_episodes": 8000,
+    "n_scratch": 4,
+    "models": "v23,v23-1step,v23-varlen-nogen,v23-forced-out",
+    "target_acc": 0.95,
+    "chunk": 25000,
+    "max_chunks": 12,
+    "out": "analysis/v23_fixed_benchmark.json"
+  },
+  "results": [
+    {
+      "model": "v23",
+      "n_params": 201294,
+      "episodes_used": 300000,
+      "phase1": {
+        "final_acc": 0.9125000238418579,
+        "cumulative_loss": 254290.65625,
+        "episodes_to_criterion": 142693,
+        "curve": [
+          0.1274999976158142,
+          0.16625000536441803,
+          0.3162499964237213,
+          0.4312500059604645,
+          0.5087500214576721,
+          0.5912500023841858,
+          0.6225000023841858,
+          0.6862499713897705,
+          0.7200000286102295,
+          0.7412499785423279,
+          0.7762500047683716,
+          0.8262500166893005,
+          0.831250011920929,
+          0.8725000023841858,
+          0.6050000190734863,
+          0.7875000238418579,
+          0.8575000166893005,
+          0.8550000190734863,
+          0.8924999833106995,
+          0.8974999785423279,
+          0.9125000238418579
+        ],
+        "trajectories": {
+          "A": [
+            {
+              "program": [
+                10,
+                9,
+                2
+              ],
+              "count": 140
+            },
+            {
+              "program": [
+                1,
+                9,
+                2
+              ],
+              "count": 119
+            },
+            {
+              "program": [
+                0,
+                9,
+                2
+              ],
+              "count": 69
+            }
+          ],
+          "B": [
+            {
+              "program": [
+                10,
+                5,
+                4
+              ],
+              "count": 173
+            },
+            {
+              "program": [
+                10,
+                5,
+                9
+              ],
+              "count": 118
+            },
+            {
+              "program": [
+                10,
+                7,
+                9
+              ],
+              "count": 72
+            }
+          ],
+          "C": [
+            {
+              "program": [
+                10,
+                9,
+                2
+              ],
+              "count": 210
+            },
+            {
+              "program": [
+                1,
+                9,
+                2
+              ],
+              "count": 161
+            },
+            {
+              "program": [
+                0,
+                9,
+                2
+              ],
+              "count": 100
+            }
+          ],
+          "D": [
+            {
+              "program": [
+                0,
+                7,
+                9
+              ],
+              "count": 472
+            },
+            {
+              "program": [
+                0,
+                7,
+                14
+              ],
+              "count": 17
+            },
+            {
+              "program": [
+                0,
+                5,
+                9
+              ],
+              "count": 7
+            }
+          ],
+          "A.B": [
+            {
+              "program": [
+                10,
+                7,
+                9
+              ],
+              "count": 182
+            },
+            {
+              "program": [
+                10,
+                0,
+                9
+              ],
+              "count": 101
+            },
+            {
+              "program": [
+                10,
+                5,
+                9
+              ],
+              "count": 87
+            }
+          ],
+          "B.A": [
+            {
+              "program": [
+                10,
+                5,
+                4
+              ],
+              "count": 161
+            },
+            {
+              "program": [
+                10,
+                7,
+                9
+              ],
+              "count": 151
+            },
+            {
+              "program": [
+                10,
+                5,
+                9
+              ],
+              "count": 50
+            }
+          ],
+          "C.D": [
+            {
+              "program": [
+                0,
+                7,
+                9
+              ],
+              "count": 495
+            },
+            {
+              "program": [
+                10,
+                7,
+                9
+              ],
+              "count": 4
+            },
+            {
+              "program": [
+                0,
+                5,
+                9
+              ],
+              "count": 1
+            }
+          ],
+          "A.C": [
+            {
+              "program": [
+                1,
+                9,
+                2
+              ],
+              "count": 294
+            },
+            {
+              "program": [
+                1,
+                9,
+                6
+              ],
+              "count": 174
+            },
+            {
+              "program": [
+                1,
+                9,
+                9
+              ],
+              "count": 30
+            }
+          ],
+          "B.C": [
+            {
+              "program": [
+                10,
+                7,
+                9
+              ],
+              "count": 156
+            },
+            {
+              "program": [
+                10,
+                5,
+                4
+              ],
+              "count": 153
+            },
+            {
+              "program": [
+                10,
+                5,
+                9
+              ],
+              "count": 61
+            }
+          ],
+          "D.B": [
+            {
+              "program": [
+                12,
+                0,
+                4
+              ],
+              "count": 206
+            },
+            {
+              "program": [
+                12,
+                7,
+                13
+              ],
+              "count": 181
+            },
+            {
+              "program": [
+                12,
+                0,
+                13
+              ],
+              "count": 86
+            }
+          ],
+          "A.B.C": [
+            {
+              "program": [
+                10,
+                7,
+                9
+              ],
+              "count": 263
+            },
+            {
+              "program": [
+                10,
+                4,
+                9
+              ],
+              "count": 133
+            },
+            {
+              "program": [
+                10,
+                7,
+                14
+              ],
+              "count": 31
+            }
+          ],
+          "B.A.D": [
+            {
+              "program": [
+                12,
+                0,
+                2
+              ],
+              "count": 285
+            },
+            {
+              "program": [
+                12,
+                15,
+                4
+              ],
+              "count": 106
+            },
+            {
+              "program": [
+                12,
+                3,
+                4
+              ],
+              "count": 57
+            }
+          ],
+          "C.D.A": [
+            {
+              "program": [
+                0,
+                7,
+                9
+              ],
+              "count": 480
+            },
+            {
+              "program": [
+                0,
+                7,
+                14
+              ],
+              "count": 19
+            },
+            {
+              "program": [
+                0,
+                7,
+                2
+              ],
+              "count": 1
+            }
+          ],
+          "D.C.B": [
+            {
+              "program": [
+                5,
+                7,
+                13
+              ],
+              "count": 232
+            },
+            {
+              "program": [
+                5,
+                12,
+                13
+              ],
+              "count": 159
+            },
+            {
+              "program": [
+                5,
+                8,
+                4
+              ],
+              "count": 31
+            }
+          ]
+        },
+        "reuse": {
+          "distinct_operators_used": 10,
+          "mean_operators_per_task": 3.0,
+          "reuse_ratio": 4.2,
+          "distinct_programs": 8,
+          "n_tasks": 14
+        },
+        "operator_identity": {
+          "position_consistency_mean": 0.3797357510297727,
+          "task_consistency_mean": 0.4382130362435401,
+          "per_expert_position": {
+            "0": 0.308,
+            "2": 0.58,
+            "3": 0.35,
+            "4": 0.231,
+            "5": 0.444,
+            "6": 0.738,
+            "7": 0.105,
+            "8": 0.625,
+            "9": 0.139,
+            "11": 0.208,
+            "12": 0.578,
+            "13": 0.458,
+            "14": 0.173
+          },
+          "n_experts_probed": 13
+        },
+        "alive_experts": 16,
+        "operators_created": 16,
+        "operators_pruned": 0
+      },
+      "zero_shot": {
+        "A.D": 0.5550000071525574,
+        "B.D": 0.17749999463558197,
+        "D.A": 0.3987500071525574,
+        "C.A": 0.36125001311302185,
+        "C.B": 0.14624999463558197,
+        "D.C": 0.8087499737739563,
+        "C.A.B": 0.13625000417232513,
+        "A.B.A": 0.6200000047683716,
+        "B.C.D": 0.17125000059604645,
+        "D.A.C": 0.38499999046325684
+      },
+      "zero_shot_mean": 0.3759999990463257,
+      "transfer": {
+        "A.D": {
+          "episodes_to_criterion": 264,
+          "final_acc": 0.8075000047683716,
+          "cumulative_loss": 2888.88134765625
+        },
+        "B.D": {
+          "episodes_to_criterion": 1168,
+          "final_acc": 0.4337500035762787,
+          "cumulative_loss": 8627.580078125
+        },
+        "D.A": {
+          "episodes_to_criterion": 271,
+          "final_acc": 0.8199999928474426,
+          "cumulative_loss": 2916.04248046875
+        },
+        "C.A": {
+          "episodes_to_criterion": 580,
+          "final_acc": 0.7712500095367432,
+          "cumulative_loss": 3377.17919921875
+        },
+        "C.B": {
+          "episodes_to_criterion": 1044,
+          "final_acc": 0.7275000214576721,
+          "cumulative_loss": 5010.935546875
+        },
+        "D.C": {
+          "episodes_to_criterion": 200,
+          "final_acc": 0.7099999785423279,
+          "cumulative_loss": 2701.695068359375
+        },
+        "C.A.B": {
+          "episodes_to_criterion": null,
+          "final_acc": 0.606249988079071,
+          "cumulative_loss": 11786.71484375
+        },
+        "A.B.A": {
+          "episodes_to_criterion": 301,
+          "final_acc": 0.5799999833106995,
+          "cumulative_loss": 5003.06689453125
+        },
+        "B.C.D": {
+          "episodes_to_criterion": null,
+          "final_acc": 0.7174999713897705,
+          "cumulative_loss": 9027.646484375
+        },
+        "D.A.C": {
+          "episodes_to_criterion": 2205,
+          "final_acc": 0.11749999970197678,
+          "cumulative_loss": 9614.345703125
+        }
+      },
+      "scratch": {
+        "A.D": {
+          "episodes_to_criterion": null,
+          "final_acc": 0.25
+        },
+        "B.D": {
+          "episodes_to_criterion": null,
+          "final_acc": 0.20749999582767487
+        },
+        "D.A": {
+          "episodes_to_criterion": null,
+          "final_acc": 0.21250000596046448
+        },
+        "C.A": {
+          "episodes_to_criterion": null,
+          "final_acc": 0.19249999523162842
+        }
+      },
+      "interference": {
+        "train_acc_before": 0.9135000109672546,
+        "train_acc_after_learning_heldout": 0.1889999955892563,
+        "forgetting": 0.7245000004768372
+      },
+      "wall_seconds": 466.1
+    },
+    {
+      "model": "v23-1step",
+      "n_params": 201038,
+      "episodes_used": 225000,
+      "phase1": {
+        "final_acc": 0.96875,
+        "cumulative_loss": 188180.34375,
+        "episodes_to_criterion": 99262,
+        "curve": [
+          0.13375000655651093,
+          0.17000000178813934,
+          0.18125000596046448,
+          0.20374999940395355,
+          0.3499999940395355,
+          0.45124998688697815,
+          0.5262500047683716,
+          0.6399999856948853,
+          0.6850000023841858,
+          0.7799999713897705,
+          0.8187500238418579,
+          0.8487499952316284,
+          0.8725000023841858,
+          0.8924999833106995,
+          0.9337499737739563,
+          0.8949999809265137,
+          0.9024999737739563,
+          0.9387500286102295,
+          0.9574999809265137,
+          0.9474999904632568,
+          0.96875
+        ],
+        "trajectories": {
+          "A": [
+            {
+              "program": [
+                1
+              ],
+              "count": 274
+            },
+            {
+              "program": [
+                2
+              ],
+              "count": 225
+            },
+            {
+              "program": [
+                7
+              ],
+              "count": 1
+            }
+          ],
+          "B": [
+            {
+              "program": [
+                8
+              ],
+              "count": 349
+            },
+            {
+              "program": [
+                0
+              ],
+              "count": 105
+            },
+            {
+              "program": [
+                12
+              ],
+              "count": 36
+            }
+          ],
+          "C": [
+            {
+              "program": [
+                2
+              ],
+              "count": 469
+            },
+            {
+              "program": [
+                6
+              ],
+              "count": 15
+            },
+            {
+              "program": [
+                7
+              ],
+              "count": 13
+            }
+          ],
+          "D": [
+            {
+              "program": [
+                2
+              ],
+              "count": 500
+            }
+          ],
+          "A.B": [
+            {
+              "program": [
+                0
+              ],
+              "count": 339
+            },
+            {
+              "program": [
+                8
+              ],
+              "count": 155
+            },
+            {
+              "program": [
+                7
+              ],
+              "count": 6
+            }
+          ],
+          "B.A": [
+            {
+              "program": [
+                0
+              ],
+              "count": 341
+            },
+            {
+              "program": [
+                8
+              ],
+              "count": 117
+            },
+            {
+              "program": [
+                7
+              ],
+              "count": 24
+            }
+          ],
+          "C.D": [
+            {
+              "program": [
+                2
+              ],
+              "count": 492
+            },
+            {
+              "program": [
+                7
+              ],
+              "count": 3
+            },
+            {
+              "program": [
+                3
+              ],
+              "count": 2
+            }
+          ],
+          "A.C": [
+            {
+              "program": [
+                2
+              ],
+              "count": 491
+            },
+            {
+              "program": [
+                7
+              ],
+              "count": 7
+            },
+            {
+              "program": [
+                1
+              ],
+              "count": 2
+            }
+          ],
+          "B.C": [
+            {
+              "program": [
+                7
+              ],
+              "count": 395
+            },
+            {
+              "program": [
+                0
+              ],
+              "count": 100
+            },
+            {
+              "program": [
+                15
+              ],
+              "count": 5
+            }
+          ],
+          "D.B": [
+            {
+              "program": [
+                14
+              ],
+              "count": 490
+            },
+            {
+              "program": [
+                15
+              ],
+              "count": 5
+            },
+            {
+              "program": [
+                12
+              ],
+              "count": 2
+            }
+          ],
+          "A.B.C": [
+            {
+              "program": [
+                7
+              ],
+              "count": 370
+            },
+            {
+              "program": [
+                0
+              ],
+              "count": 120
+            },
+            {
+              "program": [
+                4
+              ],
+              "count": 8
+            }
+          ],
+          "B.A.D": [
+            {
+              "program": [
+                3
+              ],
+              "count": 455
+            },
+            {
+              "program": [
+                15
+              ],
+              "count": 30
+            },
+            {
+              "program": [
+                9
+              ],
+              "count": 7
+            }
+          ],
+          "C.D.A": [
+            {
+              "program": [
+                2
+              ],
+              "count": 500
+            }
+          ],
+          "D.C.B": [
+            {
+              "program": [
+                3
+              ],
+              "count": 275
+            },
+            {
+              "program": [
+                14
+              ],
+              "count": 209
+            },
+            {
+              "program": [
+                7
+              ],
+              "count": 15
+            }
+          ]
+        },
+        "reuse": {
+          "distinct_operators_used": 7,
+          "mean_operators_per_task": 1.0,
+          "reuse_ratio": 2.0,
+          "distinct_programs": 7,
+          "n_tasks": 14
+        },
+        "operator_identity": {
+          "position_consistency_mean": null,
+          "task_consistency_mean": 0.5328142154884493,
+          "per_expert_position": {},
+          "n_experts_probed": 0
+        },
+        "alive_experts": 16,
+        "operators_created": 16,
+        "operators_pruned": 0
+      },
+      "zero_shot": {
+        "A.D": 0.2737500071525574,
+        "B.D": 0.11500000208616257,
+        "D.A": 0.2874999940395355,
+        "C.A": 0.2212499976158142,
+        "C.B": 0.17125000059604645,
+        "D.C": 0.33000001311302185,
+        "C.A.B": 0.1599999964237213,
+        "A.B.A": 0.16374999284744263,
+        "B.C.D": 0.33250001072883606,
+        "D.A.C": 0.22875000536441803
+      },
+      "zero_shot_mean": 0.2283750019967556,
+      "transfer": {
+        "A.D": {
+          "episodes_to_criterion": 450,
+          "final_acc": 0.9737499952316284,
+          "cumulative_loss": 1725.09228515625
+        },
+        "B.D": {
+          "episodes_to_criterion": 3320,
+          "final_acc": 0.9399999976158142,
+          "cumulative_loss": 5269.126953125
+        },
+        "D.A": {
+          "episodes_to_criterion": 843,
+          "final_acc": 0.9649999737739563,
+          "cumulative_loss": 2395.7119140625
+        },
+        "C.A": {
+          "episodes_to_criterion": 1984,
+          "final_acc": 0.9524999856948853,
+          "cumulative_loss": 3902.950927734375
+        },
+        "C.B": {
+          "episodes_to_criterion": 2195,
+          "final_acc": 0.9737499952316284,
+          "cumulative_loss": 4004.963134765625
+        },
+        "D.C": {
+          "episodes_to_criterion": 200,
+          "final_acc": 0.9012500047683716,
+          "cumulative_loss": 1287.7890625
+        },
+        "C.A.B": {
+          "episodes_to_criterion": 4641,
+          "final_acc": 0.9512500166893005,
+          "cumulative_loss": 6064.01123046875
+        },
+        "A.B.A": {
+          "episodes_to_criterion": 440,
+          "final_acc": 0.9624999761581421,
+          "cumulative_loss": 1441.099365234375
+        },
+        "B.C.D": {
+          "episodes_to_criterion": 4890,
+          "final_acc": 0.9549999833106995,
+          "cumulative_loss": 5993.35400390625
+        },
+        "D.A.C": {
+          "episodes_to_criterion": 2230,
+          "final_acc": 0.9462500214576721,
+          "cumulative_loss": 3916.65478515625
+        }
+      },
+      "scratch": {
+        "A.D": {
+          "episodes_to_criterion": null,
+          "final_acc": 0.6837499737739563
+        },
+        "B.D": {
+          "episodes_to_criterion": null,
+          "final_acc": 0.2475000023841858
+        },
+        "D.A": {
+          "episodes_to_criterion": 7090,
+          "final_acc": 0.8262500166893005
+        },
+        "C.A": {
+          "episodes_to_criterion": null,
+          "final_acc": 0.5912500023841858
+        }
+      },
+      "interference": {
+        "train_acc_before": 0.9509999752044678,
+        "train_acc_after_learning_heldout": 0.2705000042915344,
+        "forgetting": 0.6804999709129333
+      },
+      "wall_seconds": 162.7
+    },
+    {
+      "model": "v23-varlen-nogen",
+      "n_params": 200910,
+      "episodes_used": 300000,
+      "phase1": {
+        "final_acc": 0.7762500047683716,
+        "cumulative_loss": 223162.859375,
+        "episodes_to_criterion": 94541,
+        "curve": [
+          0.13625000417232513,
+          0.1587499976158142,
+          0.29124999046325684,
+          0.4650000035762787,
+          0.5462499856948853,
+          0.6949999928474426,
+          0.7462499737739563,
+          0.7862499952316284,
+          0.8687499761581421,
+          0.8650000095367432,
+          0.8899999856948853,
+          0.8962500095367432,
+          0.8962500095367432,
+          0.9225000143051147,
+          0.8999999761581421,
+          0.8987500071525574,
+          0.8299999833106995,
+          0.7987499833106995,
+          0.7300000190734863,
+          0.7587500214576721,
+          0.7762500047683716
+        ],
+        "trajectories": {
+          "A": [
+            {
+              "program": [
+                10,
+                0,
+                12
+              ],
+              "count": 311
+            },
+            {
+              "program": [
+                10,
+                14,
+                12
+              ],
+              "count": 185
+            },
+            {
+              "program": [
+                10,
+                14,
+                5
+              ],
+              "count": 3
+            }
+          ],
+          "B": [
+            {
+              "program": [
+                6,
+                12,
+                15
+              ],
+              "count": 480
+            },
+            {
+              "program": [
+                6,
+                12,
+                12
+              ],
+              "count": 19
+            },
+            {
+              "program": [
+                6,
+                12,
+                0
+              ],
+              "count": 1
+            }
+          ],
+          "C": [
+            {
+              "program": [
+                10,
+                0,
+                12
+              ],
+              "count": 229
+            },
+            {
+              "program": [
+                3,
+                0,
+                12
+              ],
+              "count": 114
+            },
+            {
+              "program": [
+                10,
+                14,
+                12
+              ],
+              "count": 89
+            }
+          ],
+          "D": [
+            {
+              "program": [
+                10,
+                0,
+                12
+              ],
+              "count": 428
+            },
+            {
+              "program": [
+                7,
+                0,
+                12
+              ],
+              "count": 64
+            },
+            {
+              "program": [
+                10,
+                14,
+                12
+              ],
+              "count": 6
+            }
+          ],
+          "A.B": [
+            {
+              "program": [
+                6,
+                12,
+                15
+              ],
+              "count": 491
+            },
+            {
+              "program": [
+                6,
+                12,
+                0
+              ],
+              "count": 9
+            }
+          ],
+          "B.A": [
+            {
+              "program": [
+                6,
+                12,
+                15
+              ],
+              "count": 475
+            },
+            {
+              "program": [
+                9,
+                12,
+                15
+              ],
+              "count": 14
+            },
+            {
+              "program": [
+                6,
+                12,
+                0
+              ],
+              "count": 10
+            }
+          ],
+          "C.D": [
+            {
+              "program": [
+                6,
+                12,
+                0
+              ],
+              "count": 386
+            },
+            {
+              "program": [
+                6,
+                12,
+                15
+              ],
+              "count": 110
+            },
+            {
+              "program": [
+                9,
+                12,
+                15
+              ],
+              "count": 2
+            }
+          ],
+          "A.C": [
+            {
+              "program": [
+                9,
+                12,
+                0
+              ],
+              "count": 465
+            },
+            {
+              "program": [
+                9,
+                12,
+                15
+              ],
+              "count": 21
+            },
+            {
+              "program": [
+                6,
+                12,
+                0
+              ],
+              "count": 13
+            }
+          ],
+          "B.C": [
+            {
+              "program": [
+                9,
+                12,
+                15
+              ],
+              "count": 497
+            },
+            {
+              "program": [
+                9,
+                12,
+                0
+              ],
+              "count": 3
+            }
+          ],
+          "D.B": [
+            {
+              "program": [
+                6,
+                12,
+                0
+              ],
+              "count": 269
+            },
+            {
+              "program": [
+                6,
+                12,
+                15
+              ],
+              "count": 223
+            },
+            {
+              "program": [
+                9,
+                12,
+                0
+              ],
+              "count": 6
+            }
+          ],
+          "A.B.C": [
+            {
+              "program": [
+                6,
+                12,
+                15
+              ],
+              "count": 298
+            },
+            {
+              "program": [
+                9,
+                12,
+                15
+              ],
+              "count": 200
+            },
+            {
+              "program": [
+                1,
+                12,
+                15
+              ],
+              "count": 2
+            }
+          ],
+          "B.A.D": [
+            {
+              "program": [
+                6,
+                12,
+                15
+              ],
+              "count": 489
+            },
+            {
+              "program": [
+                6,
+                12,
+                0
+              ],
+              "count": 11
+            }
+          ],
+          "C.D.A": [
+            {
+              "program": [
+                6,
+                12,
+                0
+              ],
+              "count": 495
+            },
+            {
+              "program": [
+                6,
+                12,
+                15
+              ],
+              "count": 5
+            }
+          ],
+          "D.C.B": [
+            {
+              "program": [
+                6,
+                12,
+                15
+              ],
+              "count": 215
+            },
+            {
+              "program": [
+                6,
+                12,
+                0
+              ],
+              "count": 205
+            },
+            {
+              "program": [
+                6,
+                12,
+                12
+              ],
+              "count": 78
+            }
+          ]
+        },
+        "reuse": {
+          "distinct_operators_used": 6,
+          "mean_operators_per_task": 3.0,
+          "reuse_ratio": 7.0,
+          "distinct_programs": 5,
+          "n_tasks": 14
+        },
+        "operator_identity": {
+          "position_consistency_mean": 0.15961534202550395,
+          "task_consistency_mean": 0.3725331573556242,
+          "per_expert_position": {
+            "0": 0.231,
+            "3": -0.031,
+            "4": 0.27,
+            "5": 0.265,
+            "6": -0.135,
+            "8": -0.284,
+            "9": 0.28,
+            "11": 0.643,
+            "12": 0.23,
+            "14": 0.32,
+            "15": -0.034
+          },
+          "n_experts_probed": 11
+        },
+        "alive_experts": 16,
+        "operators_created": 16,
+        "operators_pruned": 0
+      },
+      "zero_shot": {
+        "A.D": 0.12125000357627869,
+        "B.D": 0.12250000238418579,
+        "D.A": 0.1525000035762787,
+        "C.A": 0.13375000655651093,
+        "C.B": 0.14749999344348907,
+        "D.C": 0.19875000417232513,
+        "C.A.B": 0.13625000417232513,
+        "A.B.A": 0.3362500071525574,
+        "B.C.D": 0.2512499988079071,
+        "D.A.C": 0.17499999701976776
+      },
+      "zero_shot_mean": 0.17750000208616257,
+      "transfer": {
+        "A.D": {
+          "episodes_to_criterion": 2394,
+          "final_acc": 0.7112500071525574,
+          "cumulative_loss": 7287.6953125
+        },
+        "B.D": {
+          "episodes_to_criterion": 2648,
+          "final_acc": 0.9024999737739563,
+          "cumulative_loss": 5241.5361328125
+        },
+        "D.A": {
+          "episodes_to_criterion": 2545,
+          "final_acc": 0.8949999809265137,
+          "cumulative_loss": 4593.0908203125
+        },
+        "C.A": {
+          "episodes_to_criterion": 3424,
+          "final_acc": 0.9112499952316284,
+          "cumulative_loss": 6247.61865234375
+        },
+        "C.B": {
+          "episodes_to_criterion": 2451,
+          "final_acc": 0.8837500214576721,
+          "cumulative_loss": 4771.8447265625
+        },
+        "D.C": {
+          "episodes_to_criterion": 1608,
+          "final_acc": 0.9075000286102295,
+          "cumulative_loss": 3829.636474609375
+        },
+        "C.A.B": {
+          "episodes_to_criterion": 2738,
+          "final_acc": 0.7712500095367432,
+          "cumulative_loss": 5431.72509765625
+        },
+        "A.B.A": {
+          "episodes_to_criterion": 1667,
+          "final_acc": 0.8237500190734863,
+          "cumulative_loss": 4092.744873046875
+        },
+        "B.C.D": {
+          "episodes_to_criterion": 1244,
+          "final_acc": 0.7237499952316284,
+          "cumulative_loss": 4852.85986328125
+        },
+        "D.A.C": {
+          "episodes_to_criterion": 2155,
+          "final_acc": 0.7950000166893005,
+          "cumulative_loss": 5189.4501953125
+        }
+      },
+      "scratch": {
+        "A.D": {
+          "episodes_to_criterion": null,
+          "final_acc": 0.5049999952316284
+        },
+        "B.D": {
+          "episodes_to_criterion": null,
+          "final_acc": 0.24500000476837158
+        },
+        "D.A": {
+          "episodes_to_criterion": null,
+          "final_acc": 0.5099999904632568
+        },
+        "C.A": {
+          "episodes_to_criterion": null,
+          "final_acc": 0.35374999046325684
+        }
+      },
+      "interference": {
+        "train_acc_before": 0.7714999914169312,
+        "train_acc_after_learning_heldout": 0.1965000033378601,
+        "forgetting": 0.574999988079071
+      },
+      "wall_seconds": 462.0
+    },
+    {
+      "model": "v23-forced-out",
+      "n_params": 200910,
+      "episodes_used": 250000,
+      "phase1": {
+        "final_acc": 0.9587500095367432,
+        "cumulative_loss": 126710.328125,
+        "episodes_to_criterion": 63129,
+        "curve": [
+          0.13375000655651093,
+          0.41749998927116394,
+          0.49000000953674316,
+          0.6137499809265137,
+          0.706250011920929,
+          0.7587500214576721,
+          0.7962499856948853,
+          0.8412500023841858,
+          0.800000011920929,
+          0.8887500166893005,
+          0.8662499785423279,
+          0.8912500143051147,
+          0.9112499952316284,
+          0.918749988079071,
+          0.9037500023841858,
+          0.9312499761581421,
+          0.9175000190734863,
+          0.9412500262260437,
+          0.9375,
+          0.9399999976158142,
+          0.9587500095367432
+        ],
+        "trajectories": {
+          "A": [
+            {
+              "program": [
+                0,
+                14,
+                4
+              ],
+              "count": 487
+            },
+            {
+              "program": [
+                0,
+                4,
+                4
+              ],
+              "count": 11
+            },
+            {
+              "program": [
+                0,
+                14,
+                14
+              ],
+              "count": 2
+            }
+          ],
+          "B": [
+            {
+              "program": [
+                1,
+                14,
+                4
+              ],
+              "count": 500
+            }
+          ],
+          "C": [
+            {
+              "program": [
+                2,
+                14,
+                4
+              ],
+              "count": 500
+            }
+          ],
+          "D": [
+            {
+              "program": [
+                3,
+                14,
+                4
+              ],
+              "count": 500
+            }
+          ],
+          "A.B": [
+            {
+              "program": [
+                0,
+                14,
+                4
+              ],
+              "count": 494
+            },
+            {
+              "program": [
+                0,
+                14,
+                14
+              ],
+              "count": 6
+            }
+          ],
+          "B.A": [
+            {
+              "program": [
+                1,
+                14,
+                4
+              ],
+              "count": 493
+            },
+            {
+              "program": [
+                1,
+                14,
+                14
+              ],
+              "count": 7
+            }
+          ],
+          "C.D": [
+            {
+              "program": [
+                2,
+                14,
+                4
+              ],
+              "count": 451
+            },
+            {
+              "program": [
+                2,
+                14,
+                14
+              ],
+              "count": 49
+            }
+          ],
+          "A.C": [
+            {
+              "program": [
+                0,
+                14,
+                4
+              ],
+              "count": 367
+            },
+            {
+              "program": [
+                0,
+                14,
+                14
+              ],
+              "count": 115
+            },
+            {
+              "program": [
+                0,
+                2,
+                4
+              ],
+              "count": 16
+            }
+          ],
+          "B.C": [
+            {
+              "program": [
+                1,
+                14,
+                4
+              ],
+              "count": 496
+            },
+            {
+              "program": [
+                1,
+                14,
+                14
+              ],
+              "count": 4
+            }
+          ],
+          "D.B": [
+            {
+              "program": [
+                3,
+                14,
+                4
+              ],
+              "count": 361
+            },
+            {
+              "program": [
+                1,
+                14,
+                4
+              ],
+              "count": 136
+            },
+            {
+              "program": [
+                3,
+                14,
+                14
+              ],
+              "count": 2
+            }
+          ],
+          "A.B.C": [
+            {
+              "program": [
+                0,
+                14,
+                14
+              ],
+              "count": 500
+            }
+          ],
+          "B.A.D": [
+            {
+              "program": [
+                1,
+                14,
+                14
+              ],
+              "count": 499
+            },
+            {
+              "program": [
+                1,
+                14,
+                3
+              ],
+              "count": 1
+            }
+          ],
+          "C.D.A": [
+            {
+              "program": [
+                2,
+                14,
+                0
+              ],
+              "count": 248
+            },
+            {
+              "program": [
+                2,
+                14,
+                14
+              ],
+              "count": 120
+            },
+            {
+              "program": [
+                4,
+                14,
+                0
+              ],
+              "count": 77
+            }
+          ],
+          "D.C.B": [
+            {
+              "program": [
+                3,
+                14,
+                14
+              ],
+              "count": 451
+            },
+            {
+              "program": [
+                1,
+                14,
+                14
+              ],
+              "count": 32
+            },
+            {
+              "program": [
+                3,
+                14,
+                1
+              ],
+              "count": 15
+            }
+          ]
+        },
+        "reuse": {
+          "distinct_operators_used": 6,
+          "mean_operators_per_task": 2.7857142857142856,
+          "reuse_ratio": 6.5,
+          "distinct_programs": 8,
+          "n_tasks": 14
+        },
+        "operator_identity": {
+          "position_consistency_mean": 0.277662267572143,
+          "task_consistency_mean": 0.4661105234739541,
+          "per_expert_position": {
+            "0": 0.422,
+            "1": 0.174,
+            "2": 0.262,
+            "3": 0.454,
+            "4": 0.41,
+            "14": -0.056
+          },
+          "n_experts_probed": 6
+        },
+        "alive_experts": 16,
+        "operators_created": 16,
+        "operators_pruned": 0
+      },
+      "zero_shot": {
+        "A.D": 0.4074999988079071,
+        "B.D": 0.2487500011920929,
+        "D.A": 0.30125001072883606,
+        "C.A": 0.2862499952316284,
+        "C.B": 0.2837499976158142,
+        "D.C": 0.21250000596046448,
+        "C.A.B": 0.16625000536441803,
+        "A.B.A": 0.35874998569488525,
+        "B.C.D": 0.23375000059604645,
+        "D.A.C": 0.30375000834465027
+      },
+      "zero_shot_mean": 0.2802500009536743,
+      "transfer": {
+        "A.D": {
+          "episodes_to_criterion": 291,
+          "final_acc": 0.8362500071525574,
+          "cumulative_loss": 2460.422607421875
+        },
+        "B.D": {
+          "episodes_to_criterion": 287,
+          "final_acc": 0.7987499833106995,
+          "cumulative_loss": 2207.338623046875
+        },
+        "D.A": {
+          "episodes_to_criterion": 395,
+          "final_acc": 0.706250011920929,
+          "cumulative_loss": 3039.17724609375
+        },
+        "C.A": {
+          "episodes_to_criterion": 253,
+          "final_acc": 0.7137500047683716,
+          "cumulative_loss": 2407.061279296875
+        },
+        "C.B": {
+          "episodes_to_criterion": 349,
+          "final_acc": 0.6012499928474426,
+          "cumulative_loss": 3305.220947265625
+        },
+        "D.C": {
+          "episodes_to_criterion": 331,
+          "final_acc": 0.8399999737739563,
+          "cumulative_loss": 2575.369384765625
+        },
+        "C.A.B": {
+          "episodes_to_criterion": 440,
+          "final_acc": 0.7799999713897705,
+          "cumulative_loss": 3069.03369140625
+        },
+        "A.B.A": {
+          "episodes_to_criterion": 466,
+          "final_acc": 0.8462499976158142,
+          "cumulative_loss": 2972.97607421875
+        },
+        "B.C.D": {
+          "episodes_to_criterion": 409,
+          "final_acc": 0.7212499976158142,
+          "cumulative_loss": 3678.627197265625
+        },
+        "D.A.C": {
+          "episodes_to_criterion": 434,
+          "final_acc": 0.7637500166893005,
+          "cumulative_loss": 3522.5166015625
+        }
+      },
+      "scratch": {
+        "A.D": {
+          "episodes_to_criterion": null,
+          "final_acc": 0.30250000953674316
+        },
+        "B.D": {
+          "episodes_to_criterion": null,
+          "final_acc": 0.19374999403953552
+        },
+        "D.A": {
+          "episodes_to_criterion": null,
+          "final_acc": 0.2462500035762787
+        },
+        "C.A": {
+          "episodes_to_criterion": null,
+          "final_acc": 0.25
+        }
+      },
+      "interference": {
+        "train_acc_before": 0.9424999952316284,
+        "train_acc_after_learning_heldout": 0.5245000123977661,
+        "forgetting": 0.4179999828338623
+      },
+      "wall_seconds": 408.8
+    }
+  ]
+}

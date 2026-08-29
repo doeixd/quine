@@ -1,16 +1,30 @@
 # QSPN v23: Compositional Sparse Experts — Summary of the Line
 
-Four experiments, one question:
+Six experiments, one question:
 
 > Can sparse locally-learned experts become reusable computational
 > primitives, and can composing them make later tasks cheaper?
 
-**Short answer: composition is representable and worth ~2x on transfer, but
-only when routing is supplied. The router never finds it on its own, and
-depth-organization is where it lands under every intervention tried.**
+> **SUPERSEDED IN PART -- see `v23_corrected_results.md`.**
+>
+> The comparative conclusions below were measured under a defective
+> training split (`TRAIN_PROGRAMS` capped at two primitives, while the
+> held-out set contained triples), which meant the training distribution
+> never required a 3-step solution. On the corrected benchmark, free-routed
+> composition beats the parameter-matched control **2.8x on transfer**
+> (754 vs 2119) with better zero-shot (0.376 vs 0.228).
+>
+> The methodological findings in this document stand. The head-to-head
+> results do not. This file is kept because the sequence of errors is part
+> of the record.
 
-The line is not finished. It has a specific open question and a concrete
-target to aim at.
+**Short answer (corrected): composition works, and pays ~2.8x on transfer
+under free routing -- but only when the training distribution actually
+requires composed solutions. Supervised routing is still 2.1x better again,
+so routing discovery is improved rather than solved.**
+
+**Short answer (as originally concluded, and wrong): composition is
+representable and worth ~2x on transfer, but only when routing is supplied.**
 
 ---
 
@@ -50,6 +64,10 @@ operator identity, forgetting.
 
 ## Results
 
+**The table below is from the DEFECTIVE benchmark. Corrected numbers are in
+`v23_corrected_results.md`; the corrected headline is v23 754 transfer /
+0.376 zero-shot vs control 2119 / 0.228.**
+
 | model | routing | episodes | train | zero-shot | transfer | forget | pos-cons |
 |---|---|---|---|---|---|---|---|
 | v23 | free | 300k capped | 0.931 | 0.309 | 1349 | 0.684 | 0.249 |
@@ -69,7 +87,13 @@ its purely local one-step rule cannot carry the operand across an episode.
 
 ## What was established
 
-### 1. Transfer is real, large, and not compositional
+### 1. Transfer is real and large  [SECOND CLAUSE RETRACTED]
+
+*Corrected: transfer IS compositional. Under the fixed split v23 transfers
+2.8x more cheaply than the control. The text below reflects the defective
+benchmark.*
+
+### 1a. Transfer is real, large, and not compositional (superseded)
 
 Every trained model acquires held-out programs in 0.7–2k episodes where a
 fresh model needs 7k or never gets there. That substrate is robust to every
@@ -102,7 +126,10 @@ Note the operator pool and router were **already shared across all steps**;
 there were never per-position weights. The one-hot was the only asymmetry,
 and it was not load-bearing.
 
-### 4. Composition is representable, and worth ~2x — given routing
+### 4. Composition is representable, and worth ~2x — given routing  [SUPERSEDED]
+
+*Corrected: composition pays under FREE routing too (754 vs control 2119).
+Supervision remains better (366) but is no longer the only thing that works.*
 
 Supplying the correct program on output positions:
 

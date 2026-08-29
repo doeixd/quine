@@ -121,6 +121,15 @@ class Config(NamedTuple):
     genesis_abs_error: float = 0.8
     genesis_plateau: float = 0.01
     genesis_patience: float = 3.0
+    genesis_refractory: float = 25.0  # maintenance checks to wait after an
+                                      # activation. Without it the trigger
+                                      # fires on every check while the
+                                      # residual is high and flat -- which is
+                                      # where a converged-but-imperfect model
+                                      # permanently sits -- injecting fresh
+                                      # operators into a working solution
+                                      # until it collapses.
+    max_alive: int = 64               # hard cap on live operators
     surprise_decay: float = 0.99
     maintain_every: int = 200
     prune_usage: float = 0.5
@@ -155,6 +164,7 @@ class State(NamedTuple):
     surprise_ema: jnp.ndarray    # scalar
     err_mu: jnp.ndarray          # scalar   running mean prediction error
     err_var: jnp.ndarray         # scalar   running variance
+    since_genesis: jnp.ndarray   # scalar   checks since last activation
     prev_r: jnp.ndarray          # scalar   residual EMA at last maintenance
     plateau_count: jnp.ndarray   # scalar   consecutive plateaued checks
     n_created: jnp.ndarray       # scalar   operators activated over lifetime
@@ -201,6 +211,7 @@ def init(key, cfg: Config):
         surprise_ema=jnp.array(0.0),
         err_mu=jnp.array(0.0),
         err_var=jnp.array(1.0),
+        since_genesis=jnp.array(1e9),
         prev_r=jnp.array(1e9),
         plateau_count=jnp.array(0.0),
         n_created=jnp.array(float(cfg.n_alive_init)),
@@ -486,6 +497,7 @@ def maintain(params, state: State, cfg: Config):
     # ---- genesis ----
     room = state.alive.sum() < cfg.n_experts
 
+    since = state.since_genesis + 1.0
     if cfg.genesis_mode == 'plateau':
         # Absolute residual that has stopped improving. A z-scored trigger
         # is self-defeating: sustained high error drags err_mu up with it
@@ -494,12 +506,17 @@ def maintain(params, state: State, cfg: Config):
         improving = (state.prev_r - r) > cfg.genesis_plateau
         plateau_count = jnp.where(improving, 0.0, state.plateau_count + 1.0)
         fire = ((r > cfg.genesis_abs_error)
-                & (plateau_count >= cfg.genesis_patience))
+                & (plateau_count >= cfg.genesis_patience)
+                & (since >= cfg.genesis_refractory)
+                & (state.alive.sum() < cfg.max_alive))
         want = fire & room
-        state = state._replace(prev_r=r,
-                               plateau_count=jnp.where(fire, 0.0, plateau_count))
+        state = state._replace(
+            prev_r=r,
+            plateau_count=jnp.where(fire, 0.0, plateau_count),
+            since_genesis=jnp.where(fire, 0.0, since))
     else:
         want = (state.surprise_ema > cfg.surprise_threshold) & room
+        state = state._replace(since_genesis=since)
     slot = jnp.argmin(state.alive)             # first dormant slot
 
     s = cfg.n_state

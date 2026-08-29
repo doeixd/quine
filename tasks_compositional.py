@@ -78,10 +78,15 @@ def program_name(program: Tuple[int, ...]) -> str:
 # ------------------------------------------------------------------
 # Program splits
 # ------------------------------------------------------------------
-# Seen during training: all 4 singles + 6 of the 12 ordered pairs.
+# Seen during training: all 4 singles, 6 of the 12 ordered pairs, and 4
+# triples. The triples matter: without them, depth-3 computation is never
+# exercised, which is harmless under fixed depth (every program consumes
+# all compute steps) but silently breaks variable-depth models, whose
+# held-out triples would then demand a depth never run in training.
 TRAIN_PROGRAMS: List[Tuple[int, ...]] = [
     (0,), (1,), (2,), (3,),
     (0, 1), (1, 0), (2, 3), (0, 2), (1, 2), (3, 1),
+    (0, 1, 2), (1, 0, 3), (2, 3, 0), (3, 2, 1),
 ]
 
 # Never seen during training. Every primitive in them IS seen, so a model
